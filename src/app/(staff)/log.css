@@ -1,0 +1,51 @@
+/* The conflict log: every check, and one of them written out for the ethics file. */
+
+.ledger { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 28px; align-items: start; }
+.ledger .table :is(th, td) { padding-inline: 10px; }
+.ledger .table td { white-space: nowrap; }
+.ledger .table td:nth-child(2) { white-space: normal; }
+.ledger tr { position: relative; }
+.ledger tbody tr:hover { background: var(--soft); }
+.ledger tr[aria-selected="true"] { background: var(--frame); }
+.ledger .table a { font-weight: 500; text-decoration: none; }
+/* The whole row opens the entry. */
+.ledger .table a::after { content: ""; position: absolute; inset: 0; }
+.ledger .conflict { color: var(--conflict); }
+
+.ledger .table svg { width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; }
+.ledger .table td:last-child:not(.conflict) svg { color: var(--ink-3); }
+.ledger .table :is(th, td):last-child { text-align: left; }
+
+/* What a paralegal sees when a link leads here. */
+.log-closed { display: grid; place-content: center; justify-items: center; gap: 12px; min-height: 76vh; text-align: center; }
+.log-closed h1 { font-size: 32px; line-height: 1.2; font-weight: 500; letter-spacing: -0.03em; }
+.log-closed p { color: var(--ink-3); }
+.log-closed .btn { margin-top: 12px; }
+
+.ledger-back { display: none; }
+.ledger-entry { position: sticky; top: 24px; }
+.record h2 { margin: 2px 0 18px; font-size: 24px; line-height: 1.25; letter-spacing: -0.022em; text-wrap: balance; }
+.record li { padding: 11px 0; border-top: 1px solid var(--line); }
+.record li p { color: var(--ink-2); }
+.record li:last-child { border-bottom: 1px solid var(--line); }
+.record details { margin-top: 16px; color: var(--ink-3); }
+.record summary { width: fit-content; cursor: pointer; }
+.record footer { display: grid; justify-items: start; gap: 8px; margin-top: 24px; }
+.record h3 { font-size: 24px; letter-spacing: -0.022em; }
+.record footer .btn { margin-top: 8px; }
+.record footer a:not(.btn) { margin-top: 8px; color: var(--ink-2); text-underline-offset: 4px; }
+.record-signature { display: flex; justify-content: space-between; width: 100%; margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--ink); }
+
+@media (max-width: 1180px) {
+  .ledger { grid-template-columns: minmax(0, 1fr); }
+  .ledger-entry { position: static; }
+  .ledger-back { display: inline-flex; margin-bottom: 12px; }
+  .ledger-entry, .ledger[data-chosen] .table { display: none; }
+  .ledger[data-chosen] .ledger-entry { display: block; }
+}
+
+@media (max-width: 700px) {
+  .ledger .table :is(th, td) { padding-inline: 4px 8px; }
+  .ledger :is(th, td):nth-child(3) { display: none; }
+  .ledger .table td:last-child { white-space: normal; }
+}

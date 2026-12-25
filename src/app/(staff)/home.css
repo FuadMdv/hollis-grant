@@ -1,0 +1,105 @@
+/* The home screen: three figures, the year by month, the inquiries, and the one to decide on. */
+
+.home .page-head { margin-bottom: 18px; }
+.morning { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; gap: 16px; }
+
+/* ---------- Figures ---------- */
+
+.figure .tray-card { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
+.figure p { display: flex; align-items: baseline; gap: 8px; }
+.figure p b { font-size: 34px; line-height: 1.2; font-weight: 550; letter-spacing: -0.035em; }
+.figure p small { font-size: 15px; }
+.faces { display: flex; }
+.faces .initials { width: 36px; height: 36px; border: 2px solid var(--paper); color: #0565ad; }
+.faces .initials + .initials { margin-left: -4px; }
+
+/* ---------- The year by month ---------- */
+
+.months, .inquiries { grid-column: span 2; }
+.months-key { display: flex; gap: 18px; padding-right: 14px; color: var(--ink-2); font-size: 15px; }
+.months-key li { display: flex; align-items: center; gap: 8px; }
+.months-key li::before { content: ""; width: 11px; height: 11px; border-radius: 4px; background: var(--accent); }
+.months-key li:last-child::before { background: #ff6a4d; }
+.months .tray-card { padding: 14px 18px 12px; }
+.months-total { display: flex; align-items: baseline; gap: 10px; }
+.months-total span { margin-left: auto; color: var(--ink-2); }
+.months-total span b { font-size: 16px; letter-spacing: 0; }
+.months-total > b { font-size: 34px; line-height: 1.2; font-weight: 550; letter-spacing: -0.035em; }
+.months-total small { font-size: 15px; }
+
+.months-plot { display: grid; grid-template-columns: 28px minmax(0, 1fr); margin-top: 14px; }
+.months-scale { display: flex; flex-direction: column; justify-content: space-between; height: 176px; color: var(--ink-3); font-size: 14px; }
+.months-scale li { height: 0; line-height: 0; }
+.months-columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 88px no-repeat, linear-gradient(var(--line) 1px, transparent 1px) 0 88px / 100% 88px no-repeat, linear-gradient(var(--line-strong) 1px, transparent 1px) 0 176px / 100% 1px no-repeat; }
+.months-columns button { padding: 0 0 6px; border: 0; background: none; }
+.months-pair { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 176px; }
+.months-pair i { width: 15px; height: calc(100% * var(--share)); border-radius: 5px 5px 0 0; background: var(--accent); }
+.months-pair i + i { background: #ff6a4d; }
+.months-columns button { border-radius: 10px; }
+.months-columns button:hover { background: rgb(10 132 224 / 0.05); }
+.months-columns [aria-pressed="true"] { background: rgb(10 132 224 / 0.09); }
+.months-name { display: block; padding-top: 8px; color: var(--ink-3); font-size: 14px; }
+.months-columns [aria-pressed="true"] .months-name { color: var(--ink); font-weight: 550; }
+
+/* ---------- The inquiries ---------- */
+
+.inquiries .tray-card { padding: 6px; }
+.inquiries li a { display: grid; grid-template-columns: 34px 150px minmax(0, 1fr) 76px 134px; gap: 14px; align-items: center; height: 52px; padding: 0 12px; border-radius: 10px; text-decoration: none; }
+.inquiries li a:hover { background: var(--soft); }
+.inquiries li a[aria-current] { background: var(--frame); }
+.inquiries .initials { width: 34px; height: 34px; background: var(--frame); }
+.inquiries [aria-current] .initials { background: var(--paper); }
+.inquiries li span:not(.initials) { overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.inquiries li span svg { width: 18px; height: 18px; margin-right: 6px; color: var(--ink-3); vertical-align: -3px; }
+.inquiries time { color: var(--ink-3); font-size: 15px; }
+.inquiries em { font-style: normal; text-align: right; }
+.inquiries [data-conflict] { color: var(--conflict); font-weight: 500; }
+
+/* ---------- The one to decide on ---------- */
+
+.choice { grid-row: 2 / span 2; grid-column: 3; }
+.choice .tray-card { display: flex; flex-direction: column; padding: 18px; }
+.choice-person { display: flex; align-items: center; gap: 12px; }
+.choice-person .initials { width: 46px; height: 46px; background: var(--accent); color: #fff; font-size: 16px; }
+.choice-person :is(b, small) { display: block; }
+.choice-person b { font-size: 18px; letter-spacing: -0.01em; }
+.choice-person small { font-size: 15px; }
+.choice .letter, .choice .letter[data-short] { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--canvas); color: var(--ink-2); font-size: 16px; line-height: 1.45; letter-spacing: 0; }
+.choice h3 { margin-top: 18px; font-size: 24px; line-height: 1.25; font-weight: 550; letter-spacing: -0.025em; }
+.choice-note { margin-top: 4px; color: var(--ink-2); }
+.trail { margin-top: 14px; }
+.trail li { padding: 9px 0; border-top: 1px solid var(--line); }
+.trail :is(b, small) { display: block; }
+.trail small { font-size: 15px; }
+.choice-action { display: grid; gap: 14px; margin-top: auto; padding-top: 14px; }
+.choice .choices { display: grid; grid-template-columns: 1fr 1fr; }
+.choice .choices .btn { grid-row: 1; grid-column: 1 / -1; }
+.choice .choices .choice-quiet { height: 44px; border: 1px solid var(--line-strong); }
+.choice .choices:not(:has(:nth-child(3))) .choice-quiet { grid-column: 1 / -1; }
+/* An open form makes the card longer; the list keeps its own height. */
+.morning:has(.decision-form) .inquiries { align-self: start; }
+
+@media (max-width: 1180px) {
+  .months, .inquiries, .choice { grid-row: auto; grid-column: 1 / -1; }
+}
+
+@media (max-width: 860px) {
+  .morning { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .choice { order: 1; }
+  .months { order: 2; }
+  .inquiries { order: 3; }
+  .months-key { display: none; }
+  .months-total { flex-wrap: wrap; }
+  .months-total span { width: 100%; margin: 0; }
+  .months .tray-card { padding: 14px 12px 12px; }
+  .months-pair i { width: 9px; border-radius: 3px 3px 0 0; }
+  .months-pair { gap: 2px; }
+  .months-name { font-size: 14px; }
+  .months-columns button:nth-child(even) .months-name { visibility: hidden; }
+  .inquiries li a { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 0 12px; height: 62px; }
+  .inquiries .initials { grid-row: 1 / span 2; }
+  .inquiries li span:not(.initials) { grid-row: 2; grid-column: 2; font-size: 15px; }
+  .inquiries li span svg { width: 18px; height: 18px; margin-right: 6px; color: var(--ink-3); vertical-align: -3px; }
+.inquiries time { display: none; }
+  .inquiries em { grid-row: 1 / span 2; grid-column: 3; font-size: 15px; }
+}

@@ -1,0 +1,50 @@
+/* Fonts, colors and controls of the public website. The staff screens have their own in (staff)/staff.css. */
+
+@font-face { font-family: "Inter Tight"; src: url("/fonts/inter-tight-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --frame: #f3f3f5;         /* behind a photo while it loads */
+  --paper: #ffffff;
+  --soft: #fafafa;          /* table head, hovered row */
+  --line: #e8e8ea;
+  --line-strong: #d9d9dc;
+
+  --ink: #171719;
+  --ink-2: #55555a;
+  --ink-3: #6f6f75;
+
+  --bad: #c0271d;           /* late, lost, blocked */
+
+  --sans: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 var(--sans); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+h2, h3 { font-size: 16px; }
+b, h2, h3 { font-weight: 550; }
+small { font-size: 14px; color: var(--ink-3); }
+svg.lucide { width: 18px; height: 18px; flex: none; stroke-width: 1.6; }
+:focus-visible { outline: 2px solid var(--ink-3); outline-offset: 2px; }
+
+.bad { color: var(--bad); }
+
+/* ---------- Controls ---------- */
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--paper); font-weight: 500; white-space: nowrap; text-decoration: none; }
+.btn:hover:not(:disabled) { background: var(--soft); }
+.btn:disabled { color: var(--ink-3); cursor: not-allowed; }
+.btn-primary:not(:disabled) { border-color: var(--ink); background: var(--ink); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #333338; }
+
+/* Form fields */
+.input, select, textarea { width: 100%; height: 38px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--paper); }
+textarea { height: auto; min-height: 76px; padding: 9px 11px; line-height: 1.45; resize: vertical; }
+select { appearance: none; padding-right: 32px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236f6f75' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E") no-repeat right 10px center; text-overflow: ellipsis; }
+.input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 0; border-color: var(--ink-3); }
+.field { display: block; }
+.field > span { display: block; margin-bottom: 6px; font-weight: 500; }

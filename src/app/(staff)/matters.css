@@ -1,0 +1,53 @@
+/* Matters: the matters as a table, and how many each attorney carries. */
+
+.search { display: flex; align-items: center; gap: 10px; width: 320px; height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--ink-3); }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); }
+.search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.matters { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+
+/* ---------- The table ---------- */
+
+.matter-table .text-button { margin-right: 14px; font-size: 15px; }
+.matter-table .tray-card { padding: 6px; }
+.matter-table .tray-card > p { padding: 14px; }
+.matter-table li button { display: grid; grid-template-columns: 20px minmax(0, 1fr) 130px 150px 76px; gap: 14px; align-items: center; width: 100%; height: 54px; padding: 0 14px; border: 0; border-radius: 10px; background: none; text-align: left; }
+.matter-table li button:hover { background: var(--frame); }
+.matter-table li svg { color: var(--ink-3); }
+.matter-table li :is(b, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.matter-table li span { color: var(--ink-2); }
+.matter-table small { font-size: 15px; }
+.matter-table small:last-child { text-align: right; }
+.matter-table .tray-card > .text-button { margin: 12px 14px 14px; }
+
+/* ---------- Who carries what ---------- */
+
+.load .tray-card { flex: none; padding: 6px; }
+.load button { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; width: 100%; padding: 9px 12px; border: 0; border-radius: 10px; background: none; text-align: left; }
+.load button:hover, .load button[aria-pressed="true"] { background: var(--frame); }
+.load .initials { grid-row: 1 / span 2; width: 36px; height: 36px; color: #0565ad; }
+.load i { position: relative; grid-column: 2 / -1; height: 6px; border-radius: 3px; background: var(--accent-soft); }
+.load i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(100% * var(--share)); border-radius: 3px; background: var(--accent); }
+
+/* ---------- One matter ---------- */
+
+.drawer-title { font-size: 24px; line-height: 1.25; letter-spacing: -0.02em; }
+.drawer-names { margin: 20px 0; }
+.drawer-names li { padding: 14px 0; border-top: 1px solid var(--line); }
+.drawer-names :is(small, b) { display: block; }
+.drawer-names small, .drawer-names p { color: var(--ink-3); font-size: 15px; }
+.drawer-names b { font-size: 18px; }
+
+@media (max-width: 1180px) {
+  .matters { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 700px) {
+  .search { width: 100%; }
+  .matter-table li button { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 0 12px; height: 62px; }
+  .matter-table li svg { grid-row: 1 / span 2; }
+  .matter-table li b { grid-column: 2 / -1; }
+  .matter-table li span { grid-row: 2; font-size: 15px; }
+  .matter-table li small:nth-of-type(1) { display: none; }
+  .matter-table li small:last-child { grid-row: 2; }
+}

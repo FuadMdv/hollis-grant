@@ -1,0 +1,51 @@
+import { z } from "zod";
+import { TODAY } from "@/lib/clock";
+import { AREAS, FACT_KEYS, OUTCOMES, PARTY_ROLES } from "@/lib/types";
+
+/** The shape of every request body. Lengths are capped so one request cannot flood the search. */
+
+const name = z.string().trim().min(2, "Write the full name.").max(120);
+const kind = z.enum(["person", "company"]);
+const pastDate = z.iso.date().refine((date) => date <= TODAY, "The date is in the future.").nullable();
+
+export const newInquirySchema = z.object({
+  source: z.enum(["email", "phone"]),
+  contactName: name,
+  contactEmail: z.email("Check the email address.").max(200).nullable(),
+  text: z.string().trim().min(20, "Paste the email or the call note.").max(8000),
+});
+export type NewInquiry = z.infer<typeof newInquirySchema>;
+
+export const partiesSchema = z.object({
+  area: z.enum(AREAS, "Choose the practice area."),
+  eventDate: pastDate,
+  parties: z
+    .array(z.object({ name, kind, role: z.enum(PARTY_ROLES) }))
+    .min(1)
+    .max(12, "Twelve names at most.")
+    .refine((parties) => parties.some((party) => party.role === "prospect"), "Say who is asking for help."),
+  facts: z.array(z.object({ key: z.enum(FACT_KEYS), value: z.string().trim().min(1).max(300) })).max(12),
+  summary: z.string().trim().max(1500).nullable(),
+});
+export type PartiesInput = z.infer<typeof partiesSchema>;
+
+export const decisionSchema = z.object({
+  outcome: z.enum(OUTCOMES),
+  reason: z.string().max(1000),
+  consentFrom: z.string().max(200).nullable(),
+});
+
+export const publicFormSchema = z.object({
+  name,
+  email: z.email("Check the email address.").max(200),
+  area: z.enum(AREAS, "Choose what this is about."),
+  otherSide: z.array(z.object({ name, kind })).min(1, "Name the person or company on the other side.").max(5),
+  eventDate: pastDate,
+  text: z.string().trim().min(20, "Tell us a little more, one or two sentences.").max(3000),
+  understands: z.literal(true, "Please confirm that you have read the note."),
+  /** Hidden from people. Only a program that fills in every field writes here. */
+  website: z.literal(""),
+});
+export type PublicForm = z.infer<typeof publicFormSchema>;
+
+export const sessionSchema = z.object({ personId: z.string().max(40) });
