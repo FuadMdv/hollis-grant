@@ -1,105 +1,86 @@
-/* The home screen: three figures, the year by month, the inquiries, and the one to decide on. */
+/* The home works like a mailbox: the letters, the open one, and the answer to it. */
 
-.home .page-head { margin-bottom: 18px; }
-.morning { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; gap: 16px; }
+.page:has(.inbox) { max-width: none; height: 100%; padding: 0; }
+.inbox { display: flex; flex-direction: column; height: 100%; }
+.inbox .page-head { flex: none; margin: 0; padding: 22px 28px; border-bottom: 1px solid var(--line); }
+.mail { flex: 1; display: grid; grid-template-columns: 336px minmax(0, 1fr) 352px; min-height: 0; }
 
-/* ---------- Figures ---------- */
+/* ---------- The letters ---------- */
 
-.figure .tray-card { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
-.figure p { display: flex; align-items: baseline; gap: 8px; }
-.figure p b { font-size: 34px; line-height: 1.2; font-weight: 550; letter-spacing: -0.035em; }
-.figure p small { font-size: 15px; }
-.faces { display: flex; }
-.faces .initials { width: 36px; height: 36px; border: 2px solid var(--paper); color: #0565ad; }
-.faces .initials + .initials { margin-left: -4px; }
+.letters { padding: 0 10px 16px; border-right: 1px solid var(--line); overflow-y: auto; }
+.letters h2 { padding: 16px 12px 8px; color: var(--ink-3); font-size: 15px; font-weight: 400; }
+.letters li a { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 12px; padding: 12px; border-radius: 14px; line-height: 1.4; text-decoration: none; }
+.letters li a:hover { background: var(--frame); }
+.letters .initials { grid-row: span 3; margin-top: 2px; color: #0565ad; }
+.letters p { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.letters b { overflow: hidden; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+.letters time { flex: none; color: var(--ink-3); font-size: 14px; }
+.letters li span:not(.initials) { overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.letters em { color: var(--ink-3); font-size: 15px; font-style: normal; }
+.letters [data-conflict] { color: var(--conflict); font-weight: 500; }
+.letters li a[aria-current] { background: #0a6fc2; color: #fff; }
+.letters li a[aria-current] :is(time, span:not(.initials), em) { color: inherit; }
+.letters [aria-current] .initials { background: #fff; }
 
-/* ---------- The year by month ---------- */
+/* ---------- The open letter ---------- */
 
-.months, .inquiries { grid-column: span 2; }
-.months-key { display: flex; gap: 18px; padding-right: 14px; color: var(--ink-2); font-size: 15px; }
-.months-key li { display: flex; align-items: center; gap: 8px; }
-.months-key li::before { content: ""; width: 11px; height: 11px; border-radius: 4px; background: var(--accent); }
-.months-key li:last-child::before { background: #ff6a4d; }
-.months .tray-card { padding: 14px 18px 12px; }
-.months-total { display: flex; align-items: baseline; gap: 10px; }
-.months-total span { margin-left: auto; color: var(--ink-2); }
-.months-total span b { font-size: 16px; letter-spacing: 0; }
-.months-total > b { font-size: 34px; line-height: 1.2; font-weight: 550; letter-spacing: -0.035em; }
-.months-total small { font-size: 15px; }
+.mail-letter { display: flex; flex-direction: column; padding: 28px 44px; overflow-y: auto; }
+.mail-letter header { display: flex; align-items: center; gap: 14px; }
+.mail-letter header .initials { width: 48px; height: 48px; background: var(--accent); color: #fff; font-size: 16px; }
+.mail-letter header :is(b, small, time) { display: block; }
+.mail-letter header b { font-size: 18px; font-weight: 550; }
+.mail-letter header small { font-size: 15px; }
+.mail-letter header p:last-child { margin-left: auto; text-align: right; }
+.mail-letter h2 { margin: 30px 0 16px; font-size: 30px; line-height: 1.2; font-weight: 550; letter-spacing: -0.03em; text-wrap: balance; }
+.mail-letter .letter, .mail-letter .letter[data-short] { max-width: 62ch; font-size: 19px; line-height: 1.7; letter-spacing: 0; }
+.mail-letter .letter mark { padding: 2px 5px; margin-inline: -2px; border-radius: 6px; background: var(--accent-soft); text-decoration: none; }
+.mail-letter .letter mark[data-active] { background: #ffdcd3; color: var(--ink); }
+.mail-letter footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 28px; color: var(--ink-2); }
+.mail-letter footer > * { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+.mail-letter footer a:hover { color: var(--ink); }
+.mail-letter footer svg { width: 18px; height: 18px; color: var(--ink-3); }
+.mail-back { display: none; }
 
-.months-plot { display: grid; grid-template-columns: 28px minmax(0, 1fr); margin-top: 14px; }
-.months-scale { display: flex; flex-direction: column; justify-content: space-between; height: 176px; color: var(--ink-3); font-size: 14px; }
-.months-scale li { height: 0; line-height: 0; }
-.months-columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 88px no-repeat, linear-gradient(var(--line) 1px, transparent 1px) 0 88px / 100% 88px no-repeat, linear-gradient(var(--line-strong) 1px, transparent 1px) 0 176px / 100% 1px no-repeat; }
-.months-columns button { padding: 0 0 6px; border: 0; background: none; }
-.months-pair { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 176px; }
-.months-pair i { width: 15px; height: calc(100% * var(--share)); border-radius: 5px 5px 0 0; background: var(--accent); }
-.months-pair i + i { background: #ff6a4d; }
-.months-columns button { border-radius: 10px; }
-.months-columns button:hover { background: rgb(10 132 224 / 0.05); }
-.months-columns [aria-pressed="true"] { background: rgb(10 132 224 / 0.09); }
-.months-name { display: block; padding-top: 8px; color: var(--ink-3); font-size: 14px; }
-.months-columns [aria-pressed="true"] .months-name { color: var(--ink); font-weight: 550; }
+/* ---------- The answer ---------- */
 
-/* ---------- The inquiries ---------- */
-
-.inquiries .tray-card { padding: 6px; }
-.inquiries li a { display: grid; grid-template-columns: 34px 150px minmax(0, 1fr) 76px 134px; gap: 14px; align-items: center; height: 52px; padding: 0 12px; border-radius: 10px; text-decoration: none; }
-.inquiries li a:hover { background: var(--soft); }
-.inquiries li a[aria-current] { background: var(--frame); }
-.inquiries .initials { width: 34px; height: 34px; background: var(--frame); }
-.inquiries [aria-current] .initials { background: var(--paper); }
-.inquiries li span:not(.initials) { overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
-.inquiries li span svg { width: 18px; height: 18px; margin-right: 6px; color: var(--ink-3); vertical-align: -3px; }
-.inquiries time { color: var(--ink-3); font-size: 15px; }
-.inquiries em { font-style: normal; text-align: right; }
-.inquiries [data-conflict] { color: var(--conflict); font-weight: 500; }
-
-/* ---------- The one to decide on ---------- */
-
-.choice { grid-row: 2 / span 2; grid-column: 3; }
-.choice .tray-card { display: flex; flex-direction: column; padding: 18px; }
-.choice-person { display: flex; align-items: center; gap: 12px; }
-.choice-person .initials { width: 46px; height: 46px; background: var(--accent); color: #fff; font-size: 16px; }
-.choice-person :is(b, small) { display: block; }
-.choice-person b { font-size: 18px; letter-spacing: -0.01em; }
-.choice-person small { font-size: 15px; }
-.choice .letter, .choice .letter[data-short] { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--canvas); color: var(--ink-2); font-size: 16px; line-height: 1.45; letter-spacing: 0; }
-.choice h3 { margin-top: 18px; font-size: 24px; line-height: 1.25; font-weight: 550; letter-spacing: -0.025em; }
-.choice-note { margin-top: 4px; color: var(--ink-2); }
-.trail { margin-top: 14px; }
-.trail li { padding: 9px 0; border-top: 1px solid var(--line); }
-.trail :is(b, small) { display: block; }
+.answer { display: flex; flex-direction: column; padding: 16px; border-left: 1px solid var(--line); overflow-y: auto; }
+.answer header { padding: 20px; border-radius: 18px; background: var(--frame); }
+.answer header[data-tone="conflict"] { background: var(--conflict); color: #fff; }
+.answer header[data-tone="clear"] { background: #0a6fc2; color: #fff; }
+.answer header svg { width: 26px; height: 26px; }
+.answer header h2 { margin: 28px 0 6px; font-size: 28px; line-height: 1.15; font-weight: 550; letter-spacing: -0.03em; }
+.trail { display: grid; padding: 18px 20px 0; }
+.trail li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 0 12px; padding: 8px 0; }
+.trail li > * { grid-column: 2; }
+.trail li > svg { grid-column: 1; grid-row: 1 / span 2; width: 18px; height: 18px; margin-top: 2px; color: var(--ink-3); }
 .trail small { font-size: 15px; }
-.choice-action { display: grid; gap: 14px; margin-top: auto; padding-top: 14px; }
-.choice .choices { display: grid; grid-template-columns: 1fr 1fr; }
-.choice .choices .btn { grid-row: 1; grid-column: 1 / -1; }
-.choice .choices .choice-quiet { height: 44px; border: 1px solid var(--line-strong); }
-.choice .choices:not(:has(:nth-child(3))) .choice-quiet { grid-column: 1 / -1; }
-/* An open form makes the card longer; the list keeps its own height. */
-.morning:has(.decision-form) .inquiries { align-self: start; }
+.trail b { font-size: 18px; font-weight: 550; letter-spacing: -0.015em; }
+.trail a { text-underline-offset: 4px; text-decoration-color: var(--line-strong); }
+.answer-action { display: grid; gap: 14px; margin-top: auto; padding-top: 20px; }
+.answer .choices { display: grid; grid-template-columns: 1fr 1fr; }
+.answer .choices .btn { grid-row: 1; grid-column: 1 / -1; }
+/* The red block above already says what is wrong. */
+.answer .btn-conflict { border-color: var(--ink); background: var(--ink); }
+.answer .btn-conflict:hover:not(:disabled) { background: #323238; }
+.answer .choices .choice-quiet { height: 44px; border: 1px solid var(--line-strong); }
+.answer .choices:not(:has(:nth-child(3))) .choice-quiet { grid-column: 1 / -1; }
 
-@media (max-width: 1180px) {
-  .months, .inquiries, .choice { grid-row: auto; grid-column: 1 / -1; }
+@media (max-width: 1240px) {
+  .mail { grid-template-columns: 300px minmax(0, 1fr); overflow-y: auto; }
+  .letters { grid-row: span 2; }
+  .mail-letter { padding: 24px 28px; }
+  .answer { border-left: 0; }
 }
 
 @media (max-width: 860px) {
-  .morning { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .choice { order: 1; }
-  .months { order: 2; }
-  .inquiries { order: 3; }
-  .months-key { display: none; }
-  .months-total { flex-wrap: wrap; }
-  .months-total span { width: 100%; margin: 0; }
-  .months .tray-card { padding: 14px 12px 12px; }
-  .months-pair i { width: 9px; border-radius: 3px 3px 0 0; }
-  .months-pair { gap: 2px; }
-  .months-name { font-size: 14px; }
-  .months-columns button:nth-child(even) .months-name { visibility: hidden; }
-  .inquiries li a { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 0 12px; height: 62px; }
-  .inquiries .initials { grid-row: 1 / span 2; }
-  .inquiries li span:not(.initials) { grid-row: 2; grid-column: 2; font-size: 15px; }
-  .inquiries li span svg { width: 18px; height: 18px; margin-right: 6px; color: var(--ink-3); vertical-align: -3px; }
-.inquiries time { display: none; }
-  .inquiries em { grid-row: 1 / span 2; grid-column: 3; font-size: 15px; }
+  .page:has(.inbox) { padding: 0 0 84px; }
+  .inbox .page-head { padding: 20px 16px 16px; }
+  .mail { display: block; }
+  .letters { padding-inline: 6px; border: 0; }
+  .mail:not([data-opened]) > :not(.letters), .mail[data-opened] .letters, .inbox:has([data-opened]) .page-head { display: none; }
+  .mail-letter { padding: 16px; }
+  .mail-back { display: inline-flex; align-self: flex-start; margin-bottom: 20px; }
+  .mail-letter header p:last-child small { display: none; }
+  .mail-letter h2 { margin-top: 22px; font-size: 25px; }
+  .mail-letter .letter, .mail-letter .letter[data-short] { font-size: 18px; line-height: 1.6; }
 }

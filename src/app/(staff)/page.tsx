@@ -1,54 +1,38 @@
-import { FileWarning, Hourglass, Phone } from "lucide-react";
 import type { Metadata } from "next";
-import { DecisionCard } from "@/components/home/DecisionCard";
-import { Figure } from "@/components/home/Figure";
+import { DecisionPane } from "@/components/home/DecisionPane";
 import { InquiryList } from "@/components/home/InquiryList";
-import { MonthChart } from "@/components/home/MonthChart";
-import { Initials } from "@/components/Initials";
+import { OpenLetter } from "@/components/home/OpenLetter";
 import { NewInquiry } from "@/components/inquiry/NewInquiry";
 import { PageHead } from "@/components/ui";
-import { formatDay, formatSpan, TODAY } from "@/lib/clock";
-import { median } from "@/lib/intake-months";
+import { formatDay, TODAY } from "@/lib/clock";
 import { byQueue, headline, queueOf, type Queue } from "@/lib/queue";
 import { service } from "@/server";
 import { currentPerson } from "@/server/session";
 
 export const metadata: Metadata = { title: "Inquiries" };
 
+/** Works like a mailbox: the letters, the open one, and whether the firm may answer it. */
 export default async function InquiriesPage({ searchParams }: PageProps<"/">) {
-  const [{ id, all: showsAll }, person] = [await searchParams, await currentPerson()];
-  const [all, months, times] = await Promise.all([service.listInquiries(), service.intakeByMonth(), service.decisionTimes()]);
+  const [{ id }, person] = [await searchParams, await currentPerson()];
+  const all = await service.listInquiries();
   const open = all.filter((row) => queueOf(row)).sort(byQueue);
   const finished = all.filter((row) => !queueOf(row)).sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
-  const rows = [...open, ...finished];
-  const inQueue = (queue: Queue) => open.filter((row) => queueOf(row) === queue);
-  const [conflicts, calls] = [inQueue("conflict"), inQueue("call")];
+  const size = (queue: Queue) => open.filter((row) => queueOf(row) === queue).length;
 
-  const selected = rows.find((row) => row.id === id) ?? rows[0];
+  const selected = all.find((row) => row.id === id) ?? open[0] ?? finished[0];
   const inquiry = await service.getInquiry(person, selected.id);
-  const usual = median(times);
-  const sameDay = times.filter((minutes) => minutes < 24 * 60).length;
 
   return (
-    <div className="home">
-      <PageHead
-        title={`Good morning, ${person.name.split(" ")[0]}`}
-        note={`${formatDay(TODAY)}. ${headline({ conflict: conflicts.length, call: calls.length, pending: inQueue("pending").length })}.`}
-      >
+    <div className="inbox">
+      <PageHead title={headline({ conflict: size("conflict"), call: size("call"), pending: size("pending") })} note={formatDay(TODAY)}>
         <NewInquiry />
       </PageHead>
-      <div className="morning">
-        <Figure icon={<FileWarning />} label="Possible conflicts" value={conflicts.length} note={`of ${open.length} open`}><Faces rows={conflicts} /></Figure>
-        <Figure icon={<Phone />} label="OK to call" value={calls.length} note={calls.length === 1 ? calls[0].name : "people"}><Faces rows={calls} /></Figure>
-        <Figure icon={<Hourglass />} label="Time to decide" value={usual === null ? "None yet" : formatSpan(usual)} note={`${sameDay} of ${times.length} within a day`} />
-        <MonthChart months={months} />
-        <DecisionCard key={selected.id + inquiry.stage + inquiry.check?.ranAt} inquiry={inquiry} />
-        <InquiryList rows={rows} selectedId={selected.id} showsAll={showsAll === "1"} />
+      {/* On a phone the letters give way to the one that was opened. */}
+      <div className="mail" data-opened={typeof id === "string" || undefined}>
+        <InquiryList open={open} finished={finished} selectedId={selected.id} />
+        <OpenLetter inquiry={inquiry} />
+        <DecisionPane key={selected.id + inquiry.stage + inquiry.check?.ranAt} inquiry={inquiry} />
       </div>
     </div>
   );
 }
-
-const Faces = ({ rows }: { rows: { id: string; name: string }[] }) => (
-  <span className="faces">{rows.slice(0, 4).map(({ id, name }) => <Initials key={id} name={name} />)}</span>
-);

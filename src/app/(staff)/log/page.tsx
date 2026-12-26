@@ -3,7 +3,10 @@ import { ArrowLeft, Download } from "lucide-react";
 import Link from "next/link";
 import { LogEntry } from "@/components/log/LogEntry";
 import { LogCards } from "@/components/log/LogCards";
+import { MonthChart } from "@/components/log/MonthChart";
 import { PageHead } from "@/components/ui";
+import { formatSpan } from "@/lib/clock";
+import { median } from "@/lib/intake-months";
 import { service } from "@/server";
 import { currentPerson } from "@/server/session";
 
@@ -14,15 +17,17 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
   if (person.role === "paralegal") return <Closed />;
 
   const { entry: entryId } = await searchParams;
-  const rows = await service.listLog(person);
+  const [rows, months, times] = await Promise.all([service.listLog(person), service.intakeByMonth(), service.decisionTimes()]);
+  const usual = median(times);
   const chosen = rows.find((row) => row.id === entryId) ?? rows[0];
   const waiting = rows.filter((row) => !row.decision).length;
 
   return (
     <>
-      <PageHead title="Conflict log" note={`${waiting} of ${rows.length} checks wait for a decision`}>
+      <PageHead title="Conflict log" note={`${waiting} of ${rows.length} checks wait for a decision.${usual === null ? "" : ` It usually takes ${formatSpan(usual)}.`}`}>
         {person.role === "partner" && <a className="btn" href="/api/log/export" download><Download /> Export</a>}
       </PageHead>
+      <MonthChart months={months} />
       <div className="ledger" data-chosen={typeof entryId === "string" || undefined}>
         <LogCards rows={rows} chosenId={chosen.id} />
         <div className="ledger-entry">

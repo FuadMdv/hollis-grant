@@ -10,7 +10,7 @@ look like "Bright Water Holdings", and nobody remembers that Bright Water owns a
 This app does that search, shows why each name matched, and records the attorney's decision. The firm and all people in it
 are made up.
 
-![Inquiries with possible conflicts](docs/home.png)
+![Inquiries as mail: the open letter, the names in it, and the conflict they lead to](docs/home.png)
 
 ## Screens
 

@@ -1,7 +1,7 @@
 import { Clock, PiggyBank, Receipt } from "lucide-react";
 import type { Metadata } from "next";
 import { BillingDesk } from "@/components/billing/BillingDesk";
-import { Figure } from "@/components/home/Figure";
+import { Figure } from "@/components/Figure";
 import { PageHead } from "@/components/ui";
 import { dollars, hoursOf } from "@/lib/case-file";
 import { cases } from "@/server";
