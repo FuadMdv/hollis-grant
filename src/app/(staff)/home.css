@@ -45,10 +45,10 @@
 
 .answer { display: flex; flex-direction: column; padding: 16px; border-left: 1px solid var(--line); overflow-y: auto; }
 .answer header { padding: 20px; border-radius: 18px; background: var(--frame); }
-.answer header[data-tone="conflict"] { background: var(--conflict); color: #fff; }
-.answer header[data-tone="clear"] { background: #0a6fc2; color: #fff; }
+.answer header[data-tone="conflict"] :is(svg, h2) { color: var(--conflict); }
+.answer header[data-tone="clear"] svg { color: #0a6fc2; }
 .answer header svg { width: 26px; height: 26px; }
-.answer header h2 { margin: 28px 0 6px; font-size: 28px; line-height: 1.15; font-weight: 550; letter-spacing: -0.03em; }
+.answer header h2 { margin: 12px 0 6px; font-size: 26px; line-height: 1.15; font-weight: 550; letter-spacing: -0.03em; }
 .trail { display: grid; padding: 18px 20px 0; }
 .trail li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 0 12px; padding: 8px 0; }
 .trail li > * { grid-column: 2; }
