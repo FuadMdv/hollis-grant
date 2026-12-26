@@ -1,33 +1,31 @@
-/* Matters: the matters as a table, and how many each attorney carries. */
+/* Matters: the case files on the desk of each attorney. */
 
 .search { display: flex; align-items: center; gap: 10px; width: 320px; height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--ink-3); }
 .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); }
 .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
-.matters { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+/* ---------- A desk for each attorney ---------- */
 
-/* ---------- The table ---------- */
+.found { margin-bottom: 14px; color: var(--ink-2); }
+.found .text-button { margin-left: 8px; }
+.desk { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.desk:first-child { padding-top: 0; border-top: 0; }
+.desk-person { display: flex; align-items: center; gap: 11px; padding: 0; border: 0; background: none; text-align: left; line-height: 1.3; }
+.desk-person .initials { color: #0565ad; }
+.desk-person:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.desk-person :is(b, small) { display: block; }
+.desk ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); align-items: center; gap: 12px; }
 
-.matter-table .text-button { margin-right: 14px; font-size: 15px; }
-.matter-table .tray-card { padding: 6px; }
-.matter-table .tray-card > p { padding: 14px; }
-.matter-table li :is(a, button) { display: grid; grid-template-columns: 20px minmax(0, 1fr) 130px 150px 76px; gap: 14px; align-items: center; width: 100%; height: 54px; padding: 0 14px; border: 0; border-radius: 10px; background: none; text-align: left; text-decoration: none; }
-.matter-table li :is(a, button):hover { background: var(--frame); }
-.matter-table li svg { color: var(--ink-3); }
-.matter-table li :is(b, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.matter-table li span { color: var(--ink-2); }
-.matter-table small { font-size: 15px; }
-.matter-table small:last-child { text-align: right; }
-.matter-table .tray-card > .text-button { margin: 12px 14px 14px; }
-
-/* ---------- Who carries what ---------- */
-
-.load .tray-card { flex: none; padding: 6px; }
-.load button { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; width: 100%; padding: 9px 12px; border: 0; border-radius: 10px; background: none; text-align: left; }
-.load button:hover, .load button[aria-pressed="true"] { background: var(--frame); }
-.load .initials { grid-row: 1 / span 2; width: 36px; height: 36px; color: #0565ad; }
-.load i { position: relative; grid-column: 2 / -1; height: 6px; border-radius: 3px; background: var(--accent-soft); }
-.load i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(100% * var(--share)); border-radius: 3px; background: var(--accent); }
+.case-file { position: relative; display: grid; width: 100%; padding: 11px 14px 12px; border: 0; border-radius: 12px; background: var(--accent-soft); color: var(--ink); line-height: 1.35; text-align: left; text-decoration: none; transition: transform 150ms, box-shadow 150ms; }
+.case-file:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgb(24 24 27 / 0.1); }
+.case-file svg { position: absolute; top: 12px; right: 12px; width: 18px; height: 18px; color: var(--accent); }
+.case-file :is(b, span, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.case-file b { padding-right: 24px; }
+.case-file span { color: var(--ink-2); }
+.case-file small { margin-top: 7px; color: var(--ink-2); }
+.case-file [data-today] { color: var(--ink); font-weight: 600; }
+.case-file[data-closed] { background: var(--frame); }
+.case-file[data-closed] svg { color: var(--ink-3); }
 
 /* ---------- One matter ---------- */
 
@@ -38,16 +36,8 @@
 .drawer-names small, .drawer-names p { color: var(--ink-3); font-size: 15px; }
 .drawer-names b { font-size: 18px; }
 
-@media (max-width: 1180px) {
-  .matters { grid-template-columns: minmax(0, 1fr); }
-}
-
 @media (max-width: 700px) {
   .search { width: 100%; }
-  .matter-table li :is(a, button) { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 0 12px; height: 62px; }
-  .matter-table li svg { grid-row: 1 / span 2; }
-  .matter-table li b { grid-column: 2 / -1; }
-  .matter-table li span { grid-row: 2; font-size: 15px; }
-  .matter-table li small:nth-of-type(1) { display: none; }
-  .matter-table li small:last-child { grid-row: 2; }
+  .desk { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px 0; }
+  .desk ul { grid-template-columns: minmax(0, 1fr); }
 }

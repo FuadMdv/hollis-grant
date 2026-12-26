@@ -1,20 +1,17 @@
 /* The conflict log: every check, and one of them written out for the ethics file. */
 
 .ledger { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 28px; align-items: start; }
-.ledger .table :is(th, td) { padding-inline: 10px; }
-.ledger .table td { white-space: nowrap; }
-.ledger .table td:nth-child(2) { white-space: normal; }
-.ledger tr { position: relative; }
-.ledger tbody tr:hover { background: var(--soft); }
-.ledger tr[aria-selected="true"] { background: var(--frame); }
-.ledger .table a { font-weight: 500; text-decoration: none; }
-/* The whole row opens the entry. */
-.ledger .table a::after { content: ""; position: absolute; inset: 0; }
-.ledger .conflict { color: var(--conflict); }
-
-.ledger .table svg { width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; }
-.ledger .table td:last-child:not(.conflict) svg { color: var(--ink-3); }
-.ledger .table :is(th, td):last-child { text-align: left; }
+.checks { display: grid; gap: 26px; }
+.checks h2 { margin-bottom: 10px; color: var(--ink-3); font-size: 16px; font-weight: 400; }
+.checks ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.check { display: grid; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line-strong); line-height: 1.4; text-decoration: none; transition: transform 150ms, box-shadow 150ms; }
+.check:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--line-strong), 0 8px 18px rgb(24 24 27 / 0.08); }
+.check[aria-current] { box-shadow: 0 0 0 2px var(--ink); }
+.check :is(b, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.check span { color: var(--ink-2); }
+.check p { display: flex; align-items: center; gap: 7px; margin-top: 14px; }
+.check .conflict { color: var(--conflict); }
+.check svg { width: 18px; height: 18px; }
 
 /* What a paralegal sees when a link leads here. */
 .log-closed { display: grid; place-content: center; justify-items: center; gap: 12px; min-height: 76vh; text-align: center; }
@@ -40,12 +37,6 @@
   .ledger { grid-template-columns: minmax(0, 1fr); }
   .ledger-entry { position: static; }
   .ledger-back { display: inline-flex; margin-bottom: 12px; }
-  .ledger-entry, .ledger[data-chosen] .table { display: none; }
+  .ledger-entry, .ledger[data-chosen] .checks { display: none; }
   .ledger[data-chosen] .ledger-entry { display: block; }
-}
-
-@media (max-width: 700px) {
-  .ledger .table :is(th, td) { padding-inline: 4px 8px; }
-  .ledger :is(th, td):nth-child(3) { display: none; }
-  .ledger .table td:last-child { white-space: normal; }
 }

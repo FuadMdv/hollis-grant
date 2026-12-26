@@ -82,15 +82,18 @@
 
 .billing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .clients { grid-column: span 2; }
-.clients tbody tr { cursor: pointer; }
-.clients tbody tr:hover { background: var(--soft); }
-.clients tr[aria-selected="true"] { background: var(--frame); }
-.clients td { height: 56px; padding-block: 0; }
-.clients td button { padding: 0; border: 0; background: none; font-weight: 500; text-align: left; }
-.clients :is(th, td):nth-child(3) { text-align: right; }
-.clients th:nth-child(2) { width: 40%; }
-.left { display: flex; align-items: center; gap: 14px; }
-.left b { width: 58px; font-weight: 400; }
+.clients .tray-card { padding: 14px; }
+.clients ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+/* A card is full while the deposit is whole, and empties as the work is paid from it. */
+.deposit { position: relative; display: grid; align-content: start; width: 100%; min-height: 150px; padding: 13px 15px; border: 0; border-radius: 14px; background: var(--frame); overflow: hidden; line-height: 1.35; text-align: left; isolation: isolate; }
+.deposit::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: calc(100% * var(--share)); background: #cfe6fa; transition: height 300ms; }
+.deposit[data-low]::before { background: #ffd2c8; }
+.deposit:hover { box-shadow: 0 6px 16px rgb(24 24 27 / 0.1); }
+.deposit[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.deposit b { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.deposit strong { margin-top: 10px; font-size: 28px; line-height: 1.2; font-weight: 550; letter-spacing: -0.035em; }
+.deposit small { color: var(--ink-2); }
+.deposit span { margin-top: 10px; }
 
 .invoice .tray-card { display: flex; flex-direction: column; padding: 18px; }
 .invoice .big { margin-top: 18px; }
@@ -104,11 +107,9 @@
 
 @media (max-width: 860px) {
   .billing { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .left .bar { display: none; }
-  .clients :is(th, td) { padding-inline: 10px; }
-  .clients th:nth-child(2) { width: auto; }
-  .clients :is(th, td):nth-child(2) { text-align: right; }
-  .left { justify-content: flex-end; }
+  .clients ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .deposit { min-height: 136px; padding: 11px 12px; }
+  .deposit strong { font-size: 24px; }
   .lines li { flex-wrap: wrap; gap: 4px 12px; }
   .lines time { width: 100%; }
   .time .lines time { width: 52px; }

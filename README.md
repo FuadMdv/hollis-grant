@@ -21,14 +21,14 @@ are made up.
 - **One inquiry.** The original text on the left, and beside it the steps from a name in it to the name on file, on to whoever
   it is related to, and to our matter, with the reason at every step. The attorney decides under the last step. The names can
   be read out of the text by the AI and corrected there. Below: the other matches, the time left, what to ask on the call.
-- **Matters.** Every matter in a table, and how many open ones each attorney carries. The search understands nicknames and
-  spelling.
+- **Matters.** The case files on the desk of each attorney, with the next date of each. The search understands nicknames and
+  spelling, and finds closed matters too.
 - **One matter** (`/matters/2026-064`). Before the work starts: the letter to the client, the signature, the deposit. After
   that: hours that are not billed yet, the deposit, dates and people.
 - **Dates.** Four weeks of court dates from all matters. A date counts as confirmed only when somebody other than the person
   who added it has compared it.
-- **Billing.** Hours nobody has billed, clients who owe us, deposits running low, and the next invoice for each client.
-- **Conflict log.** Every check, how long it waited for a decision, and one entry written out for the ethics file. Attorneys
+- **Billing.** The deposit of each client, filled as far as the money goes, hours nobody has billed, clients who owe us, and the next invoice for each client.
+- **Conflict log.** Every check, the undecided ones first, how long it waited for a decision, and one entry written out for the ethics file. Attorneys
   and partners only. Partners can export it as CSV.
 - **Website form** (`/intake`). The firm's public page.
 

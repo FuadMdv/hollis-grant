@@ -1,19 +1,18 @@
 "use client";
 
-import { ArrowUpRight, Receipt, Users } from "lucide-react";
+import { ArrowUpRight, PiggyBank, Receipt } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { dollars, hoursOf } from "@/lib/case-file";
 import { formatDate } from "@/lib/clock";
 import type { CaseView } from "@/server/case-views";
 import { Initials } from "../Initials";
-import { Bar } from "../matter/MoneyCard";
 import { payment } from "../matter/TimeCard";
 import { useCaseStep } from "../matter/useCaseStep";
 
-const FIRST_ROWS = 8;
+const FIRST_CLIENTS = 9;
 
-/** Every client with the most unbilled work on top, and the next invoice of the chosen one. */
+/** The deposit of every client, filled as far as the money goes, the most unbilled work on top, and the next invoice of the chosen one. */
 export function BillingDesk({ items }: { items: CaseView[] }) {
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [showsAll, setShowsAll] = useState(false);
@@ -24,23 +23,25 @@ export function BillingDesk({ items }: { items: CaseView[] }) {
     <>
       <section className="tray clients">
         <header>
-          <h2><Users /> Clients</h2>
+          <h2><PiggyBank /> Deposits</h2>
           <button className="text-button" onClick={() => setShowsAll(!showsAll)}>{showsAll ? "Show fewer" : `Show all ${items.length}`}</button>
         </header>
         <div className="tray-card">
-          <table className="table">
-            <thead><tr><th>Client</th><th>Deposit left</th><th>Not billed</th><th>Owes</th></tr></thead>
-            <tbody>
-              {(showsAll ? sorted : sorted.slice(0, FIRST_ROWS)).map((item) => (
-                <tr key={item.id} aria-selected={item === chosen} onClick={() => setChosenId(item.id)}>
-                  <td><button>{item.client}</button></td>
-                  <td><span className="left"><b>{dollars(item.held)}</b><Bar share={item.held / item.deposit} isLow={item.topUp > 0} /></span></td>
-                  <td>{dollars(item.next.amount)}</td>
-                  <td className={item.owed ? "bad" : "quiet"}>{dollars(item.owed)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul>
+            {(showsAll ? sorted : sorted.slice(0, FIRST_CLIENTS)).map((item) => (
+              <li key={item.id}>
+                <button
+                  className="deposit" aria-pressed={item === chosen} data-low={item.topUp > 0 || undefined}
+                  style={{ "--share": Math.min(1, item.held / item.deposit) } as CSSProperties} onClick={() => setChosenId(item.id)}
+                >
+                  <b>{item.client}</b>
+                  <strong>{dollars(item.held)}</strong>
+                  <small>left of {dollars(item.deposit)}</small>
+                  <span className={item.owed ? "bad" : undefined}>{item.owed ? `Owes ${dollars(item.owed)}` : `${dollars(item.next.amount)} not billed`}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
       <NextInvoice key={chosen.id} item={chosen} />

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ArrowLeft, Download } from "lucide-react";
 import Link from "next/link";
 import { LogEntry } from "@/components/log/LogEntry";
-import { LogTable } from "@/components/log/LogTable";
+import { LogCards } from "@/components/log/LogCards";
 import { PageHead } from "@/components/ui";
 import { service } from "@/server";
 import { currentPerson } from "@/server/session";
@@ -24,7 +24,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
         {person.role === "partner" && <a className="btn" href="/api/log/export" download><Download /> Export</a>}
       </PageHead>
       <div className="ledger" data-chosen={typeof entryId === "string" || undefined}>
-        <LogTable rows={rows} chosenId={chosen.id} />
+        <LogCards rows={rows} chosenId={chosen.id} />
         <div className="ledger-entry">
           <Link className="btn ledger-back" href="/log"><ArrowLeft /> All checks</Link>
           <LogEntry row={chosen} />
