@@ -14,12 +14,13 @@
 .desk-person .initials { color: #0565ad; }
 .desk-person:hover b { text-decoration: underline; text-underline-offset: 4px; }
 .desk-person :is(b, small) { display: block; }
-.desk ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); align-items: center; gap: 12px; }
+.desk ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 12px; }
 
-.case-file { position: relative; display: grid; width: 100%; padding: 11px 14px 12px; border: 0; border-radius: 12px; background: var(--accent-soft); color: var(--ink); line-height: 1.35; text-align: left; text-decoration: none; transition: transform 150ms, box-shadow 150ms; }
+.case-file { position: relative; display: grid; align-content: start; width: 100%; height: 100%; padding: 11px 14px 12px; border: 0; border-radius: 12px; background: var(--accent-soft); color: var(--ink); line-height: 1.35; text-align: left; text-decoration: none; transition: transform 150ms, box-shadow 150ms; }
 .case-file:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgb(24 24 27 / 0.1); }
 .case-file svg { position: absolute; top: 12px; right: 12px; width: 18px; height: 18px; color: var(--accent); }
-.case-file :is(b, span, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.case-file :is(b, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .case-file b { padding-right: 24px; }
 .case-file span { color: var(--ink-2); }
 .case-file small { margin-top: 7px; color: var(--ink-2); }

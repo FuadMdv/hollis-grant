@@ -29,12 +29,18 @@ export function LogCards({ rows, chosenId }: { rows: LogRow[]; chosenId: string 
   );
 }
 
-function LogCard({ row: { id, ranAt, title, minutesToDecide, possible, decision }, isChosen }: { row: LogRow; isChosen: boolean }) {
+function LogCard({ row: { id, ranAt, title, names, minutesToDecide, possible, decision }, isChosen }: { row: LogRow; isChosen: boolean }) {
   const [asks, other] = title.split(" v. ");
+  // "Bright Water Holdings, Kestrel Row Properties, matter 2026-041" is known by its first name.
+  const onFile = [...new Set(names.flatMap(({ matches }) => matches.map((match) => match.split(", ")[0])))];
   return (
-    <Link className="check" href={`/log?entry=${id}`} scroll={false} aria-current={isChosen || undefined}>
+    <Link className="check" data-waits={!decision || undefined} href={`/log?entry=${id}`} scroll={false} aria-current={isChosen || undefined}>
       <b>{asks}</b>
       <span>{other ? `v. ${other}` : "No other side"}</span>
+      <dl>
+        <dt>On our files</dt>
+        <dd>{onFile[0] ?? "Nobody"}{onFile.length > 1 && <small> and {onFile.length - 1} more</small>}</dd>
+      </dl>
       <p className={!decision && possible ? "conflict" : undefined}>{decision ? DECIDED[decision.outcome] : possible ? <><CircleAlert /> Possible conflict</> : <><CircleHelp /> Not confirmed</>}</p>
       <small>{formatMoment(ranAt)}, {decision ? `decided in ${formatSpan(minutesToDecide)}` : `waits ${formatSpan(minutesToDecide)}`}</small>
     </Link>

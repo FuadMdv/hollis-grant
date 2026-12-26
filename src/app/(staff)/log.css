@@ -4,12 +4,16 @@
 .checks { display: grid; gap: 26px; }
 .checks h2 { margin-bottom: 10px; color: var(--ink-3); font-size: 16px; font-weight: 400; }
 .checks ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.check { display: grid; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line-strong); line-height: 1.4; text-decoration: none; transition: transform 150ms, box-shadow 150ms; }
-.check:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--line-strong), 0 8px 18px rgb(24 24 27 / 0.08); }
+.check { display: grid; padding: 14px 16px; border-radius: 14px; background: var(--frame); line-height: 1.4; text-decoration: none; transition: transform 150ms, box-shadow 150ms; }
+.check:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgb(24 24 27 / 0.08); }
+.check[data-waits] { background: #ffe9e4; }
 .check[aria-current] { box-shadow: 0 0 0 2px var(--ink); }
 .check :is(b, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .check span { color: var(--ink-2); }
-.check p { display: flex; align-items: center; gap: 7px; margin-top: 14px; }
+.check dl { margin: 12px 0 0; padding: 9px 12px; border-radius: 9px; background: var(--paper); }
+.check dt { color: var(--ink-3); font-size: 14px; }
+.check dd { margin: 0; overflow-wrap: anywhere; }
+.check p { display: flex; align-items: center; gap: 7px; margin-top: 12px; }
 .check .conflict { color: var(--conflict); }
 .check svg { width: 18px; height: 18px; }
 
