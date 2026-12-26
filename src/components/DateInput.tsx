@@ -3,15 +3,15 @@
 import { useState } from "react";
 import { TODAY, fromUsDate, toUsDate } from "@/lib/clock";
 
-type DateInputProps = { value: string | null; onChange: (date: string | null) => void };
+type DateInputProps = { value: string | null; onChange: (date: string | null) => void; allows?: "past" | "future" };
 
-/** A past date typed as MM/DD/YYYY. The browser holds the form back until the date is real. */
-export function DateInput({ value, onChange }: DateInputProps) {
+/** A date up to today, or from today on, typed as MM/DD/YYYY. The browser holds the form back until the date is real. */
+export function DateInput({ value, onChange, allows = "past" }: DateInputProps) {
   const [text, setText] = useState(value ? toUsDate(value) : "");
 
   function read(input: HTMLInputElement) {
     const date = fromUsDate(input.value);
-    const problem = !input.value.trim() ? "" : !date ? "Write the date as MM/DD/YYYY." : date > TODAY ? "This date is in the future." : "";
+    const problem = !input.value.trim() ? "" : !date ? "Write the date as MM/DD/YYYY." : allows === "past" && date > TODAY ? "This date is in the future." : allows === "future" && date < TODAY ? "This date has passed." : "";
     input.setCustomValidity(problem);
     setText(input.value);
     onChange(problem ? null : date);

@@ -10,15 +10,7 @@ export function MatterDrawer({ matter, onClose }: { matter: MatterView; onClose:
   return (
     <Drawer title={number} onClose={onClose}>
       <h3 className="drawer-title">{title}</h3>
-      <ul className="drawer-names">
-        {parties.map(({ name, role, also }) => (
-          <li key={name}>
-            <small>{ROLE[role]}</small>
-            <b>{name}</b>
-            {also.map((line) => <p key={line}>{line}</p>)}
-          </li>
-        ))}
-      </ul>
+      <PartyList parties={parties} />
       <dl className="facts">
         <div><dt>Opened</dt><dd>{formatDate(openedOn)}</dd></div>
         {closedOn && <div><dt>Closed</dt><dd>{formatDate(closedOn)}</dd></div>}
@@ -28,3 +20,15 @@ export function MatterDrawer({ matter, onClose }: { matter: MatterView; onClose:
     </Drawer>
   );
 }
+
+export const PartyList = ({ parties }: Pick<MatterView, "parties">) => (
+  <ul className="drawer-names">
+    {parties.map(({ name, role, also }) => (
+      <li key={name}>
+        <small>{ROLE[role]}</small>
+        <b>{name}</b>
+        {also.map((line) => <p key={line}>{line}</p>)}
+      </li>
+    ))}
+  </ul>
+);

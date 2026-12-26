@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 /** `icon` is a rendered element, so a server component can pass the menu in. */
-export type NavItem = { href: string; label: string; icon: ReactNode; count?: number };
+export type NavItem = { href: string; label: string; icon: ReactNode; count?: number; onPhone?: boolean };
 
 type ShellProps = { company: string; place: string; mark: ReactNode; items: NavItem[]; person: ReactNode; children: ReactNode };
 
@@ -13,11 +13,11 @@ export function Shell({ company, place, mark, items, person, children }: ShellPr
   const path = usePathname();
   const isOpen = (href: string) => (href === "/" ? path === "/" || path.startsWith("/inquiries") : path.startsWith(href));
 
-  const links = items.map(({ href, label, icon, count }) => {
+  const links = items.map(({ href, label, icon, count, onPhone = true }) => {
     const content = <><i>{icon}</i>{label}{count ? <span>{count}</span> : null}</>;
     // The public website has its own look, so it opens in its own tab.
     return href === "/intake" ? (
-      <a key={href} href={href} target="_blank" className="nav-item">{content}</a>
+      <a key={href} href={href} target="_blank" className="nav-item" data-wide-only={!onPhone || undefined}>{content}</a>
     ) : (
       <Link key={href} href={href} className="nav-item" aria-current={isOpen(href) ? "page" : undefined}>{content}</Link>
     );

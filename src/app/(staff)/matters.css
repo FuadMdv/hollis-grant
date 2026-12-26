@@ -11,8 +11,8 @@
 .matter-table .text-button { margin-right: 14px; font-size: 15px; }
 .matter-table .tray-card { padding: 6px; }
 .matter-table .tray-card > p { padding: 14px; }
-.matter-table li button { display: grid; grid-template-columns: 20px minmax(0, 1fr) 130px 150px 76px; gap: 14px; align-items: center; width: 100%; height: 54px; padding: 0 14px; border: 0; border-radius: 10px; background: none; text-align: left; }
-.matter-table li button:hover { background: var(--frame); }
+.matter-table li :is(a, button) { display: grid; grid-template-columns: 20px minmax(0, 1fr) 130px 150px 76px; gap: 14px; align-items: center; width: 100%; height: 54px; padding: 0 14px; border: 0; border-radius: 10px; background: none; text-align: left; text-decoration: none; }
+.matter-table li :is(a, button):hover { background: var(--frame); }
 .matter-table li svg { color: var(--ink-3); }
 .matter-table li :is(b, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .matter-table li span { color: var(--ink-2); }
@@ -44,7 +44,7 @@
 
 @media (max-width: 700px) {
   .search { width: 100%; }
-  .matter-table li button { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 0 12px; height: 62px; }
+  .matter-table li :is(a, button) { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 0 12px; height: 62px; }
   .matter-table li svg { grid-row: 1 / span 2; }
   .matter-table li b { grid-column: 2 / -1; }
   .matter-table li span { grid-row: 2; font-size: 15px; }

@@ -1,6 +1,8 @@
 import { acceptReading } from "@/ai/reading";
 import { SAVED_READINGS } from "@/ai/saved-readings";
-import { findHits, sizeOf } from "@/lib/conflicts";
+import type { CaseFile } from "@/lib/case-file";
+import { TODAY } from "@/lib/clock";
+import { findHits, isOpenOn, sizeOf } from "@/lib/conflicts";
 import { matterFromInquiry, nextMatterNumber } from "@/lib/matters";
 import type { MonthCount } from "@/lib/intake-months";
 import type { Check, Decision, Inquiry, Matter, RecordEntry, Relationship } from "@/lib/types";
@@ -8,6 +10,7 @@ import { AREA_LEAD, personName } from "./people";
 import { EARLIER_MONTHS } from "./seed-history";
 import { INQUIRY_SEEDS, type InquirySeed } from "./seed-inquiries";
 import { buildArchive } from "./seed-archive";
+import { buildCaseFiles } from "./seed-cases";
 import { ENTRIES, MATTERS, RELATIONSHIPS } from "./seed-record";
 
 export type Tables = {
@@ -18,6 +21,7 @@ export type Tables = {
   checks: Check[];
   decisions: Decision[];
   earlierMonths: MonthCount[];
+  caseFiles: CaseFile[];
 };
 
 /** Plays the last month through the real rules, so every check in the example data is one the code would produce. */
@@ -25,7 +29,7 @@ export function buildSeed(): Tables {
   const archive = buildArchive(MATTERS.map(({ number }) => number));
   const tables: Tables = {
     entries: [...archive.entries, ...ENTRIES], relationships: [...RELATIONSHIPS], matters: [...archive.matters, ...MATTERS], inquiries: [], checks: [], decisions: [],
-    earlierMonths: EARLIER_MONTHS,
+    earlierMonths: EARLIER_MONTHS, caseFiles: [],
   };
 
   for (const seed of INQUIRY_SEEDS) {
@@ -56,6 +60,7 @@ export function buildSeed(): Tables {
       inquiry.matterId = matter.id;
     }
   }
+  tables.caseFiles = buildCaseFiles(tables.matters.filter((matter) => isOpenOn(matter, TODAY)));
   return tables;
 }
 

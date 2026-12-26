@@ -1,4 +1,5 @@
 import type { MonthCount } from "@/lib/intake-months";
+import type { CaseFile } from "@/lib/case-file";
 import type { Check, Decision, Inquiry, Matter, RecordEntry } from "@/lib/types";
 import type { FirmRecord } from "@/lib/conflicts";
 import { database, postgresState, sharedStore } from "@/lib/shared-state";
@@ -21,7 +22,11 @@ export type Store = {
   decisions(): Promise<Decision[]>;
   /** Returns null when the check already has a decision. */
   addDecision(decision: Omit<Decision, "id">): Promise<Decision | null>;
-  addMatter(matter: Matter, entries: RecordEntry[], inquiryId: string): Promise<void>;
+  addMatter(matter: Matter, entries: RecordEntry[], inquiryId: string, caseFile: CaseFile): Promise<void>;
+  /** One for every open matter. */
+  caseFiles(): Promise<CaseFile[]>;
+  /** `change` sees the file as it is stored right now. When it throws, nothing is saved. */
+  changeCaseFile(matterId: string, change: (file: CaseFile) => void): Promise<void>;
 };
 
 function memoryStore(tables: Tables): Store {
@@ -67,10 +72,19 @@ function memoryStore(tables: Tables): Store {
       tables.decisions.push(added);
       return added;
     },
-    async addMatter(matter, entries, inquiryId) {
+    async addMatter(matter, entries, inquiryId, caseFile) {
       tables.matters.push(matter);
+      tables.caseFiles.push(caseFile);
       tables.entries.push(...entries);
       await this.updateInquiry(inquiryId, { matterId: matter.id });
+    },
+    async caseFiles() {
+      return tables.caseFiles;
+    },
+    async changeCaseFile(matterId, change) {
+      const file = tables.caseFiles.find((item) => item.matterId === matterId);
+      if (!file) throw new Error(`No case file for ${matterId}`);
+      change(file);
     },
   };
 }
@@ -80,7 +94,7 @@ export const createStore = () => memoryStore(buildSeed());
 function openStore(): Store {
   const db = database();
   if (!db) return createStore();
-  return sharedStore(postgresState(db, buildSeed), memoryStore, ["record", "earlierMonths", "inquiries", "inquiry", "checks", "decisions"]);
+  return sharedStore(postgresState(db, buildSeed), memoryStore, ["record", "earlierMonths", "inquiries", "inquiry", "checks", "decisions", "caseFiles"]);
 }
 
 // Pages and API routes are bundled apart, so the shared copy lives on the global object.

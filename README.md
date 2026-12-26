@@ -1,4 +1,7 @@
-# Hollis & Grant: client intake and conflict check
+# Hollis & Grant: software for a law firm
+
+From the first email to the paid invoice: the conflict check, the letter to the client, the deposit, court dates, hours and
+invoices. The conflict check is the part that needed the most thought.
 
 A law firm may not act against its own clients. Before anyone talks to a new inquirer, someone has to compare every name
 in the inquiry with every client, opponent and related company the firm has ever had. By hand, "Brightwater LLC" does not
@@ -20,6 +23,11 @@ are made up.
   be read out of the text by the AI and corrected there. Below: the other matches, the time left, what to ask on the call.
 - **Matters.** Every matter in a table, and how many open ones each attorney carries. The search understands nicknames and
   spelling.
+- **One matter** (`/matters/2026-064`). Before the work starts: the letter to the client, the signature, the deposit. After
+  that: hours that are not billed yet, the deposit, dates and people.
+- **Dates.** Four weeks of court dates from all matters. A date counts as confirmed only when somebody other than the person
+  who added it has compared it.
+- **Billing.** Hours nobody has billed, clients who owe us, deposits running low, and the next invoice for each client.
 - **Conflict log.** Every check, how long it waited for a decision, and one entry written out for the ethics file. Attorneys
   and partners only. Partners can export it as CSV.
 - **Website form** (`/intake`). The firm's public page.
@@ -47,6 +55,18 @@ It is plain code in `src/lib`, with no AI in it.
 
 `tests/names.test.ts` holds 37 name pairs with the expected answer, in both directions. The search leans towards showing
 too much: a false match costs an attorney a minute, a missed one can cost the firm the case.
+
+## Hours, deposits and dates
+
+Plain arithmetic in `src/lib/case-file.ts`, no AI.
+
+- The next invoice is every hour without an invoice, at the rate of the person who worked. The deposit pays first.
+- Time can be added only after the letter is signed and the deposit is here.
+- When less than half of a deposit is left, the app says how much to ask for.
+- The time limit estimated at intake becomes the first date of the new matter, and somebody has to confirm it.
+- `src/server/cases.ts` checks every step against the stored file inside one change, so an invoice cannot be made twice.
+
+The app sends nothing. The letter is there to copy, and "paid" records a payment made elsewhere.
 
 ## How the AI is kept honest
 
@@ -78,6 +98,8 @@ does without a key.
 - Sign-in is a stand-in: a cookie picks one of the example people. Real sign-in must come before real use.
 - `supabase/migrations/0001_intake.sql` has the tables, constraints and row level security, tested with PGlite. The app is
   not connected to it yet; `src/server/store.ts` is the one file to replace.
+- Hours, invoices and dates have no tables in `supabase/migrations` yet. They work in the demo only.
+- Money held for clients needs a separate trust account and its own bookkeeping. This app only counts it.
 - The public form has a hidden trap field but no rate limit.
 - Relationships are followed one step only, and they come from the example record. There is no screen to edit them.
 - The nickname list covers common English names. Names written in other alphabets are not compared.

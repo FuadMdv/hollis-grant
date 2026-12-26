@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TODAY } from "@/lib/clock";
+import { newCaseFile } from "@/lib/case-file";
 import type { Person } from "@/lib/types";
 import { PEOPLE } from "@/server/people";
 import { publicFormSchema } from "@/server/requests";
@@ -87,7 +88,7 @@ describe("opening a matter", () => {
   it("stops when the firm took on the other side after the check", async () => {
     const entry = { id: "new", name: "Quillby Print Shop", kind: "company" as const, aliases: [] };
     const matter = { id: "m-new", number: "2026-080", title: "New", area: "business" as const, attorneyId: "rao", openedOn: TODAY, closedOn: null, parties: [{ recordId: "new", role: "client" as const }] };
-    await store.addMatter(matter, [entry], VICTOR);
+    await store.addMatter(matter, [entry], VICTOR, newCaseFile(matter.id, matter.area));
     await expect(service.openMatter(partner, OWEN)).rejects.toMatchObject({ status: 409 });
   });
 });

@@ -3,6 +3,8 @@ import { mayCallClaude } from "@/lib/claude-limit";
 import { acceptReading } from "@/ai/reading";
 import { SAVED_READINGS } from "@/ai/saved-readings";
 import { minutesBetween, NOW, TODAY } from "@/lib/clock";
+import { newCaseFile } from "@/lib/case-file";
+import { timeLimit } from "@/lib/intake";
 import { countMonths } from "@/lib/intake-months";
 import { findHits, sizeOf } from "@/lib/conflicts";
 import { toCsv } from "@/lib/csv";
@@ -139,7 +141,13 @@ export function createService(store: Store) {
       }
       const { matters } = await store.record();
       const { matter, entries } = matterFromInquiry(inquiry, nextMatterNumber(matters, TODAY), TODAY);
-      await store.addMatter(matter, entries, id);
+      const caseFile = newCaseFile(matter.id, matter.area);
+      const limit = timeLimit(inquiry.area, inquiry.eventDate, TODAY);
+      // The estimate from the intake becomes the first date to confirm.
+      if (limit && limit.state !== "passed") {
+        caseFile.deadlines.push({ id: "d1", title: "Last day to file, an estimate", on: limit.dueOn, addedBy: person.id, confirmedBy: null, doneOn: null });
+      }
+      await store.addMatter(matter, entries, id, caseFile);
       return { number: matter.number };
     },
 

@@ -1,4 +1,5 @@
 import { FolderOpen } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { AreaIcon } from "@/components/AreaIcon";
 import { formatDate } from "@/lib/clock";
@@ -10,6 +11,7 @@ const FIRST_ROWS = 12;
 type MatterTableProps = {
   title: string;
   matters: MatterView[];
+  /** A closed matter has no page of its own, only its names. */
   onChoose: (matter: MatterView) => void;
   /** Clears the search. Null when nothing is searched for. */
   onReset: (() => void) | null;
@@ -31,13 +33,9 @@ export function MatterTable({ title, matters, onChoose, onReset }: MatterTablePr
         <ul>
           {(showsAll ? sorted : sorted.slice(0, FIRST_ROWS)).map((matter) => (
             <li key={matter.id}>
-              <button onClick={() => onChoose(matter)}>
-                <AreaIcon area={matter.area} />
-                <b>{matter.title}</b>
-                <span>{matter.attorney}</span>
-                <small>{matter.isOpen ? `Since ${formatDate(matter.openedOn)}` : "Closed"}</small>
-                <small>{matter.number}</small>
-              </button>
+              {matter.isOpen
+                ? <Link href={`/matters/${matter.number}`}><Row matter={matter} /></Link>
+                : <button onClick={() => onChoose(matter)}><Row matter={matter} /></button>}
             </li>
           ))}
         </ul>
@@ -46,3 +44,13 @@ export function MatterTable({ title, matters, onChoose, onReset }: MatterTablePr
     </section>
   );
 }
+
+const Row = ({ matter: { area, title, attorney, isOpen, openedOn, number } }: { matter: MatterView }) => (
+  <>
+    <AreaIcon area={area} />
+    <b>{title}</b>
+    <span>{attorney}</span>
+    <small>{isOpen ? `Since ${formatDate(openedOn)}` : "Closed"}</small>
+    <small>{number}</small>
+  </>
+);

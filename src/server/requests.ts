@@ -48,4 +48,22 @@ export const publicFormSchema = z.object({
 });
 export type PublicForm = z.infer<typeof publicFormSchema>;
 
+/** One step on a matter, see `apply` in cases.ts. */
+export const caseStepSchema = z.discriminatedUnion("do", [
+  z.object({ do: z.enum(["send letter", "sign letter", "deposit", "invoice"]) }),
+  z.object({ do: z.enum(["invoice paid", "confirm deadline", "finish deadline"]), id: z.string().max(20) }),
+  z.object({
+    do: z.literal("time"),
+    on: z.iso.date("Write the date as MM/DD/YYYY.").refine((date) => date <= TODAY, "The date is in the future."),
+    hours: z.number("Write the hours as a number, like 1.5.").min(0.1, "Write at least 0.1 of an hour.").max(16, "Write 16 hours at most."),
+    note: z.string().trim().min(3, "Write what was done. The client reads it on the invoice.").max(200),
+  }),
+  z.object({
+    do: z.literal("deadline"),
+    on: z.iso.date("Write the date as MM/DD/YYYY.").refine((date) => date >= TODAY, "The date has passed."),
+    title: z.string().trim().min(3, "Write what is due.").max(80),
+  }),
+]);
+export type CaseStepInput = z.infer<typeof caseStepSchema>;
+
 export const sessionSchema = z.object({ personId: z.string().max(40) });

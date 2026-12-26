@@ -69,7 +69,7 @@ function wordsFor(inquiry: InquiryView): { title: string; note: ReactNode } {
   }
   const { decidedBy, decidedAt, reason, outcome } = decision!;
   const decided = `${OUTCOME_LABEL[outcome]} by ${decidedBy}, ${formatDate(decidedAt)}.`;
-  if (matterNumber) return { title: "Now a client", note: `${decided} Matter ${matterNumber}.` };
+  if (matterNumber) return { title: "Now a client", note: <>{decided} <Link href={`/matters/${matterNumber}`}>Open matter {matterNumber}</Link></> };
   if (stage === "declined") return { title: "Declined", note: `${decided} ${reason ?? ""}` };
   return { title: "OK to call", note: <>{decided} {contactEmail && <a href={`mailto:${contactEmail}`}>{contactEmail}</a>}</> };
 }

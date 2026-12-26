@@ -25,4 +25,5 @@ export const AREA_LEAD: Record<Area, string> = { employment: "feld", business: "
 export const SWITCHABLE = ["hollis", "feld", "castell"];
 export const DEFAULT_PERSON = SWITCHABLE[0];
 
+export const roleOf = (id: string) => PEOPLE.find((person) => person.id === id)!.role;
 export const personName = (id: string) => PEOPLE.find((person) => person.id === id)?.name ?? "Website form";
