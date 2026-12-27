@@ -3,18 +3,13 @@
 .ledger { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 28px; align-items: start; }
 .checks { display: grid; gap: 26px; }
 .checks h2 { margin-bottom: 10px; color: var(--ink-3); font-size: 16px; font-weight: 400; }
-.checks ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.check { display: grid; padding: 14px 16px; border-radius: 14px; background: var(--frame); line-height: 1.4; text-decoration: none; transition: transform 150ms, box-shadow 150ms; }
-.check:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgb(0 0 0 / 0.4); }
-.check[data-waits] { background: #3a1a14; }
-.check[aria-current] { box-shadow: 0 0 0 2px var(--ink); }
-.check :is(b, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.check span { color: var(--ink-2); }
-.check dl { margin: 12px 0 0; padding: 9px 12px; border-radius: 9px; background: var(--paper); }
-.check dt { color: var(--ink-3); font-size: 14px; }
-.check dd { margin: 0; overflow-wrap: anywhere; }
-.check p { display: flex; align-items: center; gap: 7px; margin-top: 12px; }
-.check .conflict { color: var(--conflict); }
+.check { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 210px; align-items: center; gap: 20px; padding: 13px 16px; border-radius: 14px; line-height: 1.4; text-decoration: none; transition: background 150ms; }
+.check:hover { background: var(--soft); }
+.check[aria-current] { background: var(--frame); }
+.check > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.check small { display: block; overflow: hidden; font-size: 15px; text-overflow: ellipsis; }
+.check-state b { display: flex; align-items: center; gap: 7px; }
+.check-state[data-conflict] b { color: var(--conflict); }
 .check svg { width: 18px; height: 18px; }
 
 /* What a paralegal sees when a link leads here. */
@@ -45,9 +40,9 @@
   .ledger[data-chosen] .ledger-entry { display: block; }
 }
 
-/* ---------- The year above the checks ---------- */
+/* ---------- The year under the checks ---------- */
 
-.months { margin-bottom: 28px; }
+.months { margin-top: 32px; }
 
 /* ---------- Figures ---------- */
 
@@ -60,7 +55,7 @@
 
 .months-key { display: flex; gap: 18px; padding-right: 14px; color: var(--ink-2); font-size: 15px; }
 .months-key li { display: flex; align-items: center; gap: 8px; }
-.months-key li::before { content: ""; width: 11px; height: 11px; border-radius: 4px; background: var(--accent); }
+.months-key li::before { content: ""; width: 11px; height: 11px; border-radius: 4px; background: #2b6b61; }
 .months-key li:last-child::before { background: var(--conflict); }
 .months .tray-card { padding: 14px 18px 12px; }
 .months-total { display: flex; align-items: baseline; gap: 10px; }
@@ -75,15 +70,19 @@
 .months-columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 88px no-repeat, linear-gradient(var(--line) 1px, transparent 1px) 0 88px / 100% 88px no-repeat, linear-gradient(var(--line-strong) 1px, transparent 1px) 0 176px / 100% 1px no-repeat; }
 .months-columns button { padding: 0 0 6px; border: 0; background: none; }
 .months-pair { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 176px; }
-.months-pair i { width: 15px; height: calc(100% * var(--share)); border-radius: 5px 5px 0 0; background: var(--accent); }
+.months-pair i { width: 15px; height: calc(100% * var(--share)); border-radius: 5px 5px 0 0; background: #2b6b61; }
 .months-pair i + i { background: var(--conflict); }
 .months-columns button { border-radius: 10px; }
 .months-columns button:hover { background: var(--soft); }
 .months-columns [aria-pressed="true"] { background: var(--frame); }
+.months-columns [aria-pressed="true"] i:first-child { background: var(--accent); }
 .months-name { display: block; padding-top: 8px; color: var(--ink-3); font-size: 14px; }
 .months-columns [aria-pressed="true"] .months-name { color: var(--ink); font-weight: 550; }
 
 @media (max-width: 860px) {
+  .check { grid-template-columns: minmax(0, 1fr) 160px; gap: 12px; padding: 12px; }
+  .check > span:nth-child(2) { display: none; }
+  .check small { font-size: 14px; }
   .months-key { display: none; }
   .months-total { flex-wrap: wrap; }
   .months-total span { width: 100%; margin: 0; }

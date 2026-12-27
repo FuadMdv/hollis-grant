@@ -10,9 +10,9 @@ import { Initials } from "../Initials";
 import { payment } from "../matter/TimeCard";
 import { useCaseStep } from "../matter/useCaseStep";
 
-const FIRST_CLIENTS = 9;
+const FIRST_CLIENTS = 6;
 
-/** The deposit of every client, filled as far as the money goes, the most unbilled work on top, and the next invoice of the chosen one. */
+/** The deposit of every client with a bar of what is left, the most unbilled work on top, and the next invoice of the chosen one. */
 export function BillingDesk({ items }: { items: CaseView[] }) {
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [showsAll, setShowsAll] = useState(false);
@@ -31,12 +31,12 @@ export function BillingDesk({ items }: { items: CaseView[] }) {
             {(showsAll ? sorted : sorted.slice(0, FIRST_CLIENTS)).map((item) => (
               <li key={item.id}>
                 <button
-                  className="deposit" aria-pressed={item === chosen} data-low={item.topUp > 0 || undefined}
-                  style={{ "--share": Math.min(1, item.held / item.deposit) } as CSSProperties} onClick={() => setChosenId(item.id)}
+                  className="deposit" aria-pressed={item === chosen} onClick={() => setChosenId(item.id)}
                 >
                   <b>{item.client}</b>
                   <strong>{dollars(item.held)}</strong>
                   <small>left of {dollars(item.deposit)}</small>
+                  <i className="bar" data-low={item.topUp > 0 || undefined} style={{ "--share": Math.min(1, item.held / item.deposit) } as CSSProperties} />
                   <span className={item.owed ? "bad" : undefined}>{item.owed ? `Owes ${dollars(item.owed)}` : `${dollars(item.next.amount)} not billed`}</span>
                 </button>
               </li>

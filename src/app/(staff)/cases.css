@@ -47,10 +47,8 @@
 
 .diary { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
 .diary > div { display: grid; gap: 16px; }
-.diary-key { display: flex; gap: 18px; padding-right: 14px; color: var(--ink-2); font-size: 15px; }
-.diary-key li { display: flex; align-items: center; gap: 8px; }
-.diary-key li::before { content: ""; width: 11px; height: 11px; border-radius: 4px; background: var(--accent); }
-.diary-key [data-open]::before { background: var(--conflict); }
+.diary-key { display: flex; align-items: center; gap: 8px; padding-right: 14px; color: var(--ink-2); font-size: 15px; }
+.diary-key::before { content: ""; width: 11px; height: 11px; border-radius: 4px; background: var(--accent); }
 
 .diary-names, .diary-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .diary-names li { padding: 10px 12px; color: var(--ink-3); font-size: 14px; }
@@ -59,14 +57,15 @@
 .diary-days time { display: block; padding: 0 6px 4px; color: var(--ink-3); font-size: 14px; }
 .diary-days [data-today] time { color: var(--accent); font-weight: 600; }
 
-.diary :is(.diary-days, .later) button { display: block; width: 100%; margin-bottom: 4px; padding: 7px 8px; border: 0; border-radius: 9px; background: var(--accent-soft); text-align: left; line-height: 1.3; }
+.diary :is(.diary-days, .later) li button { display: block; width: 100%; margin-bottom: 4px; padding: 7px 8px; border: 0; border-radius: 9px; background: none; text-align: left; line-height: 1.3; }
 .diary button :is(b, small) { display: block; overflow-wrap: anywhere; }
 .diary button b { font-size: 15px; }
 .diary button small { color: var(--ink-2); }
-.diary :is(.diary-days, .later) button[data-open] { background: #3a1a14; }
-.diary :is(.diary-days, .later) button[data-done] { background: var(--frame); }
+.diary :is(.diary-days, .later) li button:hover { background: var(--frame); }
+.diary :is(.diary-days, .later) li button[data-open] { background: #14403a; }
+.diary :is(.diary-days, .later) li button[data-done] small { color: var(--ink-3); }
 .diary button[data-done] b { color: var(--ink-3); font-weight: 400; }
-.diary :is(.diary-days, .later) button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.diary :is(.diary-days, .later) li button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
 
 .deadline .tray-card { padding: 18px; }
 .deadline h3 { font-size: 24px; line-height: 1.25; font-weight: 550; letter-spacing: -0.025em; }
@@ -76,26 +75,23 @@
 .later .tray-card { padding: 8px 10px; }
 .later li { display: flex; align-items: center; gap: 10px; }
 .later li time { flex: none; width: 50px; color: var(--ink-3); font-size: 14px; }
-.later li button { margin: 4px 0; }
+.diary .later li button { margin: 4px 0; }
 
 /* ---------- Billing ---------- */
 
 .billing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .clients { grid-column: span 2; }
-.clients .tray-card { padding: 14px; }
+.clients .tray-card { padding: 6px 12px 12px; }
 .clients ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-/* A card is full while the deposit is whole, and empties as the work is paid from it. */
-.deposit { position: relative; display: grid; align-content: start; width: 100%; min-height: 150px; padding: 13px 15px; border: 0; border-radius: 14px; background: var(--frame); overflow: hidden; line-height: 1.35; text-align: left; isolation: isolate; }
-.deposit::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: calc(100% * var(--share)); background: #14403a; transition: height 300ms; }
-.deposit[data-low]::before { background: #54231a; }
-.deposit:hover { box-shadow: 0 6px 16px rgb(0 0 0 / 0.4); }
+.deposit { display: grid; align-content: start; width: 100%; height: 100%; padding: 16px 18px 18px; border: 0; border-radius: 14px; background: var(--frame); line-height: 1.35; text-align: left; transition: background 150ms; }
+.deposit:hover { background: #1b2a27; }
 .deposit[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
 .deposit b { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.deposit strong { margin-top: 10px; font-size: 28px; line-height: 1.2; font-weight: 550; letter-spacing: -0.035em; }
-.deposit small { color: var(--ink-2); }
-.deposit span { margin-top: 10px; }
+.deposit strong { margin-top: 14px; font-size: 28px; line-height: 1.2; font-weight: 550; letter-spacing: -0.035em; }
+.deposit .bar { margin: 12px 0 14px; background: var(--line-strong); }
 
 .invoice .tray-card { display: flex; flex-direction: column; padding: 18px; }
+.invoice .choice-person :is(b, small) { display: block; }
 .invoice .big { margin-top: 18px; }
 .invoice .facts { margin: 14px 0 20px; }
 .invoice .btn { margin-top: auto; height: 48px; }
@@ -108,7 +104,7 @@
 @media (max-width: 860px) {
   .billing { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .clients ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .deposit { min-height: 136px; padding: 11px 12px; }
+  .deposit { padding: 12px 13px 14px; }
   .deposit strong { font-size: 24px; }
   .lines li { flex-wrap: wrap; gap: 4px 12px; }
   .lines time { width: 100%; }
@@ -118,7 +114,6 @@
   /* The calendar becomes a list of the days that have something. */
   .diary > div { display: contents; }
   .deadline { order: -1; }
-  .diary-key li:first-child { display: none; }
   .diary-names { display: none; }
   .diary-days { grid-template-columns: minmax(0, 1fr); padding: 8px 10px; }
   .diary-days > li, .diary-days > li:not(:nth-child(5n + 1)) { min-height: 0; border: 0; }

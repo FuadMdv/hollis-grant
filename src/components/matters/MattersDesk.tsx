@@ -27,7 +27,7 @@ export function MattersDesk({ matters, dates }: { matters: MatterView[]; dates: 
 
   return (
     <>
-      <PageHead title="Matters" note={`${open.length} open, ${matters.length - open.length} closed since 2022.`}>
+      <PageHead title={`${open.length} open matters`} note={`${matters.length - open.length} closed since 2022.`}>
         <label className="search">
           <Search />
           <input aria-label="Search matters" placeholder="Name, matter or number" value={query} onChange={(e) => setQuery(e.target.value)} />

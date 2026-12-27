@@ -27,7 +27,7 @@ are made up.
   that: hours that are not billed yet, the deposit, dates and people.
 - **Dates.** Four weeks of court dates from all matters. A date counts as confirmed only when somebody other than the person
   who added it has compared it.
-- **Billing.** The deposit of each client, filled as far as the money goes, hours nobody has billed, clients who owe us, and the next invoice for each client.
+- **Billing.** The deposit of each client with a bar of what is left, hours nobody has billed, clients who owe us, and the next invoice for each client.
 - **Conflict log.** Every check, the undecided ones first, the name each one met on our files, how long it waited for a decision, and one entry written out for the ethics file. Attorneys
   and partners only. Partners can export it as CSV.
 - **Website form** (`/intake`). The firm's public page.

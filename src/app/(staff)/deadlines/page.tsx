@@ -15,7 +15,7 @@ export default async function DeadlinesPage() {
   const unconfirmed = open.filter(({ confirmedBy }) => !confirmedBy).length;
   return (
     <>
-      <PageHead title="Dates" note={`${today || "Nothing"} due today. ${unconfirmed || "No"} ${unconfirmed === 1 ? "date" : "dates"} to confirm.`} />
+      <PageHead title={unconfirmed ? `${unconfirmed} ${unconfirmed === 1 ? "date" : "dates"} to confirm` : "Every date is confirmed"} note={`${today || "Nothing"} due today.`} />
       <DeadlineDesk deadlines={deadlines} weeks={workingWeeks(TODAY, 4)} />
     </>
   );

@@ -9,11 +9,15 @@ import { DeadlineButton } from "../matter/DatesCard";
 
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
+/** So many of the later dates show at first. */
+const FIRST_LATER = 4;
+
 const keyOf = ({ matterId, id }: DeadlineView) => `${matterId}/${id}`;
 
 /** Four weeks of dates from every matter, and the chosen one. */
 export function DeadlineDesk({ deadlines, weeks }: { deadlines: DeadlineView[]; weeks: string[][] }) {
   const [chosenKey, setChosenKey] = useState<string | null>(null);
+  const [showsAll, setShowsAll] = useState(false);
   // The first thing to look at: a date nobody has confirmed, then the nearest one.
   const open = deadlines.filter(({ doneOn }) => !doneOn);
   const chosen = deadlines.find((deadline) => keyOf(deadline) === chosenKey) ?? open.find((deadline) => deadline.mayConfirm) ?? open[0] ?? deadlines[0];
@@ -32,7 +36,7 @@ export function DeadlineDesk({ deadlines, weeks }: { deadlines: DeadlineView[]; 
       <section className="tray">
         <header>
           <h2><CalendarDays /> Next four weeks</h2>
-          <ul className="diary-key"><li>Confirmed</li><li data-open>To confirm</li></ul>
+          <p className="diary-key">To confirm</p>
         </header>
         <div className="tray-card">
           <ul className="diary-names" aria-hidden="true">{WEEKDAYS.map((name) => <li key={name}>{name}</li>)}</ul>
@@ -53,8 +57,11 @@ export function DeadlineDesk({ deadlines, weeks }: { deadlines: DeadlineView[]; 
         {chosen && <DeadlineCard deadline={chosen} />}
         {later.length > 0 && (
           <section className="tray later">
-            <h2><CalendarClock /> Later</h2>
-            <ul className="tray-card">{later.map((deadline) => <li key={keyOf(deadline)}><time dateTime={deadline.on}>{formatMoment(deadline.on)}</time>{item(deadline)}</li>)}</ul>
+            <header>
+              <h2><CalendarClock /> Later</h2>
+              {later.length > FIRST_LATER && <button className="text-button" onClick={() => setShowsAll(!showsAll)}>{showsAll ? "Show fewer" : `Show all ${later.length}`}</button>}
+            </header>
+            <ul className="tray-card">{(showsAll ? later : later.slice(0, FIRST_LATER)).map((deadline) => <li key={keyOf(deadline)}><time dateTime={deadline.on}>{formatMoment(deadline.on)}</time>{item(deadline)}</li>)}</ul>
           </section>
         )}
       </div>

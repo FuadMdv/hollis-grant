@@ -24,10 +24,9 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
 
   return (
     <>
-      <PageHead title="Conflict log" note={`${waiting} of ${rows.length} checks wait for a decision.${usual === null ? "" : ` It usually takes ${formatSpan(usual)}.`}`}>
+      <PageHead title={waiting ? `${waiting} ${waiting === 1 ? "check waits" : "checks wait"} for a decision` : "Every check is decided"} note={`${rows.length} checks in the log.${usual === null ? "" : ` A decision usually takes ${formatSpan(usual).replace(" ", "\u00a0")}.`}`}>
         {person.role === "partner" && <a className="btn" href="/api/log/export" download><Download /> Export</a>}
       </PageHead>
-      <MonthChart months={months} />
       <div className="ledger" data-chosen={typeof entryId === "string" || undefined}>
         <LogCards rows={rows} chosenId={chosen.id} />
         <div className="ledger-entry">
@@ -35,6 +34,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
           <LogEntry row={chosen} />
         </div>
       </div>
+      <MonthChart months={months} />
     </>
   );
 }
