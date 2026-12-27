@@ -16,7 +16,7 @@ export default async function DeadlinesPage() {
   return (
     <>
       <PageHead title={unconfirmed ? `${unconfirmed} ${unconfirmed === 1 ? "date" : "dates"} to confirm` : "Every date is confirmed"} note={`${today || "Nothing"} due today.`} />
-      <DeadlineDesk deadlines={deadlines} weeks={workingWeeks(TODAY, 4)} />
+      <DeadlineDesk deadlines={deadlines} weeks={workingWeeks(TODAY, 2)} />
     </>
   );
 }

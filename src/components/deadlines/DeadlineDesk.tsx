@@ -14,7 +14,7 @@ const FIRST_LATER = 4;
 
 const keyOf = ({ matterId, id }: DeadlineView) => `${matterId}/${id}`;
 
-/** Four weeks of dates from every matter, and the chosen one. */
+/** Two weeks of dates from every matter, and the chosen one. */
 export function DeadlineDesk({ deadlines, weeks }: { deadlines: DeadlineView[]; weeks: string[][] }) {
   const [chosenKey, setChosenKey] = useState<string | null>(null);
   const [showsAll, setShowsAll] = useState(false);
@@ -35,7 +35,7 @@ export function DeadlineDesk({ deadlines, weeks }: { deadlines: DeadlineView[]; 
     <div className="diary">
       <section className="tray">
         <header>
-          <h2><CalendarDays /> Next four weeks</h2>
+          <h2><CalendarDays /> Next two weeks</h2>
           <p className="diary-key">To confirm</p>
         </header>
         <div className="tray-card">

@@ -52,7 +52,7 @@
 
 .diary-names, .diary-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .diary-names li { padding: 10px 12px; color: var(--ink-3); font-size: 14px; }
-.diary-days > li { min-height: 120px; padding: 8px 6px; border-top: 1px solid var(--line); }
+.diary-days > li { min-height: 210px; padding: 8px 6px; border-top: 1px solid var(--line); }
 .diary-days > li:not(:nth-child(5n + 1)) { border-left: 1px solid var(--line); }
 .diary-days time { display: block; padding: 0 6px 4px; color: var(--ink-3); font-size: 14px; }
 .diary-days [data-today] time { color: var(--accent); font-weight: 600; }
