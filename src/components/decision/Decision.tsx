@@ -16,7 +16,6 @@ type ChoicesProps = { chosen: Outcome | null; main: Outcome; canWaive: boolean; 
 
 /** The three answers an attorney can give, the usual one as the main button. Pressing one only opens its form; the form records it. */
 export function DecisionChoices({ chosen, main, canWaive, onChoose }: ChoicesProps) {
-  const usual = main === "decline" ? "btn btn-conflict" : "btn btn-primary";
   const possible = CHOICES.filter(({ outcome }) => canWaive || outcome !== "waive");
   // The main button stands last, at the edge of the page.
   const ordered = [...possible.filter(({ outcome }) => outcome !== main), ...possible.filter(({ outcome }) => outcome === main)];
@@ -26,7 +25,7 @@ export function DecisionChoices({ chosen, main, canWaive, onChoose }: ChoicesPro
         <button
           key={outcome}
           type="button"
-          className={outcome === main ? usual : "choice-quiet"}
+          className={outcome === main ? "btn btn-primary" : "choice-quiet"}
           aria-pressed={chosen === outcome}
           onClick={() => onChoose(chosen === outcome ? null : outcome)}
         >

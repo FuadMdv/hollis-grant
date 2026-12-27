@@ -24,7 +24,7 @@ are made up.
 - **Matters.** The case files on the desk of each attorney, with the next date of each. The search understands nicknames and
   spelling, and finds closed matters too.
 - **One matter** (`/matters/2026-064`). Before the work starts: the letter to the client, the signature, the deposit. After
-  that: hours that are not billed yet, the deposit, dates and people.
+  that: hours that are not billed yet laid against the deposit, dates and people.
 - **Dates.** Two weeks of court dates from all matters, and the later ones in a list. A date counts as confirmed only when somebody other than the person
   who added it has compared it.
 - **Billing.** The deposit of each client with a bar of what is left, hours nobody has billed, clients who owe us, and the next invoice for each client.

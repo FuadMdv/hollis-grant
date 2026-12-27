@@ -63,9 +63,6 @@
 .answer-action { display: grid; gap: 14px; padding-top: 20px; }
 .answer .choices { display: grid; grid-template-columns: 1fr 1fr; }
 .answer .choices .btn { grid-row: 1; grid-column: 1 / -1; }
-/* The red words above already say what is wrong. */
-.answer .btn-conflict { border-color: var(--ink); background: var(--ink); }
-.answer .btn-conflict:hover:not(:disabled) { background: #cfdad7; }
 .answer .choices .choice-quiet { height: 44px; border: 1px solid var(--line-strong); }
 .answer .choices:not(:has(:nth-child(3))) .choice-quiet { grid-column: 1 / -1; }
 

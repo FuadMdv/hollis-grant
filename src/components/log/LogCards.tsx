@@ -11,20 +11,25 @@ const DECIDED: Record<Outcome, ReactNode> = {
   decline: <><X /> Declined</>,
 };
 
+/** So many decided checks show at first. */
+const FIRST_DECIDED = 4;
+
 /** Every check as a row, what waits for a decision first. The time runs from the check to the decision, or to now. */
 export function LogCards({ rows, chosenId }: { rows: LogRow[]; chosenId: string }) {
-  const groups = [
-    { name: "Waits for a decision", rows: rows.filter((row) => !row.decision) },
-    { name: "Decided", rows: rows.filter((row) => row.decision) },
-  ].filter((group) => group.rows.length);
+  const waiting = rows.filter((row) => !row.decision);
+  const decided = rows.filter((row) => row.decision);
+  const older = decided.slice(FIRST_DECIDED);
+  const list = (shown: LogRow[]) => <ul>{shown.map((row) => <li key={row.id}><LogRowLink row={row} isChosen={row.id === chosenId} /></li>)}</ul>;
   return (
     <div className="checks">
-      {groups.map((group) => (
-        <section key={group.name}>
-          <h2>{group.name}</h2>
-          <ul>{group.rows.map((row) => <li key={row.id}><LogRowLink row={row} isChosen={row.id === chosenId} /></li>)}</ul>
+      {waiting.length > 0 && <section><h2>Waits for a decision</h2>{list(waiting)}</section>}
+      {decided.length > 0 && (
+        <section>
+          <h2>Decided</h2>
+          {list(decided.slice(0, FIRST_DECIDED))}
+          {older.length > 0 && <details open={older.some(({ id }) => id === chosenId)}><summary>Show {older.length} older</summary>{list(older)}</details>}
         </section>
-      ))}
+      )}
     </div>
   );
 }

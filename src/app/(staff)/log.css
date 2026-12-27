@@ -4,6 +4,8 @@
 .checks { display: grid; gap: 26px; }
 .checks h2 { margin-bottom: 10px; color: var(--ink-3); font-size: 16px; font-weight: 400; }
 .check { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 210px; align-items: center; gap: 20px; padding: 13px 16px; border-radius: 14px; line-height: 1.4; text-decoration: none; transition: background 150ms; }
+.checks summary { width: fit-content; padding: 10px 16px; color: var(--ink-3); list-style: none; cursor: pointer; }
+.checks summary:hover { color: var(--ink); }
 .check:hover { background: var(--soft); }
 .check[aria-current] { background: var(--frame); }
 .check > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -8,13 +8,13 @@
 
 .found { margin-bottom: 14px; color: var(--ink-2); }
 .found .text-button { margin-left: 8px; }
-.desk { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
-.desk:first-child { padding-top: 0; border-top: 0; }
+.attorney { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+.attorney:first-child { padding-top: 0; border-top: 0; }
 .desk-person { display: flex; align-items: center; gap: 11px; padding: 0; border: 0; background: none; text-align: left; line-height: 1.3; }
 .desk-person .initials { color: var(--accent); }
 .desk-person:hover b { text-decoration: underline; text-underline-offset: 4px; }
 .desk-person :is(b, small) { display: block; }
-.desk ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 12px; }
+.attorney ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
 .case-file { position: relative; display: grid; align-content: start; width: 100%; height: 100%; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); line-height: 1.35; text-align: left; text-decoration: none; transition: background 150ms; }
 .case-file:hover { background: var(--frame); }
@@ -41,6 +41,6 @@
 
 @media (max-width: 700px) {
   .search { width: 100%; }
-  .desk { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px 0; }
-  .desk ul { grid-template-columns: minmax(0, 1fr); }
+  .attorney { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px 0; }
+  .attorney ul { grid-template-columns: minmax(0, 1fr); }
 }

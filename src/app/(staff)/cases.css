@@ -23,9 +23,32 @@
 .case { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 16px; align-items: start; }
 .case > div { display: grid; gap: 16px; }
 .case .tray-card { padding: 16px 18px; }
+.case > .time { grid-column: 1 / -1; }
+.time .tray-card { padding: 18px 22px 16px; }
+.time .big b { font-size: 44px; }
 .time .lines time { width: 60px; }
 .time-total { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.time .lines { margin-top: 10px; }
+.time .lines { margin-top: 14px; }
+.time .lines li { margin-inline: -12px; padding-inline: 12px; border-radius: 10px; transition: background 150ms; }
+.time .lines [data-chosen] { background: var(--frame); }
+
+/* The deposit is the whole bar. Its scale is money, so a day in court is wider than a phone call. */
+.fill { position: relative; margin: 20px 0 14px; }
+.fill ul { display: flex; gap: 3px; height: 92px; }
+.fill li { display: grid; flex: var(--share) 0 0; min-width: 7px; }
+.fill button { min-width: 0; padding: 0 14px; border: 0; border-radius: 5px; background: #1f6f63; color: var(--ink); font-size: 18px; font-weight: 500; text-align: left; transition: background 150ms; }
+.fill li:first-child button { border-radius: 14px 5px 5px 14px; }
+.fill li:last-child > button { border-radius: 5px 14px 14px 5px; }
+.fill button[aria-pressed="true"], .fill button:hover { background: var(--accent); color: var(--canvas); }
+.fill [data-over] button { background: #6b2f22; }
+.fill [data-over] button:is(:hover, [aria-pressed="true"]) { background: var(--conflict); }
+.fill .fill-left { place-items: center; border-radius: 5px 14px 14px 5px; background: var(--accent-soft); color: var(--ink-2); font-size: 18px; }
+.fill > i { position: absolute; top: -8px; bottom: -8px; left: calc(var(--held) * 100%); padding-left: 10px; border-left: 2px solid var(--ink); font-size: 15px; font-style: normal; line-height: 1; pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fill li { transform-origin: left; animation: pour 260ms backwards ease-out; animation-delay: calc(var(--turn, 8) * 70ms); }
+  @keyframes pour { from { opacity: 0; transform: scaleX(0); } }
+}
 .money .bar { margin-top: 10px; }
 .money .lines { margin-top: 8px; }
 .ask { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
@@ -108,8 +131,18 @@
   .deposit strong { font-size: 24px; }
   .lines li { flex-wrap: wrap; gap: 4px 12px; }
   .lines time { width: 100%; }
+  .dates .lines { display: grid; gap: 14px; }
+  .dates .lines p { flex-basis: 100%; }
+  .dates .lines li:not(:first-child) { padding-top: 16px; }
   .time .lines time { width: 52px; }
   .time-total { flex-wrap: wrap; }
+  .time .tray-card { padding-inline: 16px; }
+  .fill ul { height: 72px; }
+  .fill button { padding: 0 8px; font-size: 15px; }
+  .fill [data-narrow] button { font-size: 0; }
+  .fill .fill-left { padding-inline: 6px; font-size: 15px; text-align: center; }
+  .fill .fill-left { font-size: 15px; }
+  .time-total + .quiet { margin-top: 12px; }
 
   /* The calendar becomes a list of the days that have something. */
   .diary > div { display: contents; }

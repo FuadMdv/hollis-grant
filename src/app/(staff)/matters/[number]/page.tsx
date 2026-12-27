@@ -28,12 +28,13 @@ export default async function MatterPage({ params }: PageProps<"/matters/[number
         <Link className="btn" href="/matters"><ArrowLeft /> All matters</Link>
       </PageHead>
       <div className="case">
+        {isWorking && <TimeCard item={item} />}
         <div>
-          {isWorking ? <TimeCard item={item} /> : <StartCard item={item} />}
+          {!isWorking && <StartCard item={item} />}
           <DatesCard matterId={item.id} deadlines={deadlines.filter((deadline) => deadline.number === number)} />
         </div>
         <div>
-          {isWorking && <MoneyCard item={item} />}
+          {(item.topUp > 0 || item.invoices.length > 0) && <MoneyCard item={item} />}
           <section className="tray people"><h2><Users /> People</h2><div className="tray-card"><PartyList parties={parties} /></div></section>
         </div>
       </div>

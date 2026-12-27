@@ -7,7 +7,7 @@ import type { DeadlineView } from "@/server/case-views";
 import type { MatterView } from "@/server/views";
 
 /** So many case files of one attorney show at first: one row on a wide screen. */
-const FIRST_FILES = 4;
+const FIRST_FILES = 3;
 
 /** A matter without a date goes after all that have one. */
 const NO_DATE = "9999";
@@ -31,7 +31,7 @@ export function AttorneyRow({ name, matters, nextDates, onAttorney, onChoose }: 
   const open = files.filter((matter) => matter.isOpen).length;
   const rest = files.length - FIRST_FILES;
   return (
-    <section className="desk">
+    <section className="attorney">
       <button className="desk-person" onClick={onAttorney}>
         <Initials name={name} />
         <span><b>{name}</b><small>{open ? `${open} open` : "Nothing open"}</small></span>

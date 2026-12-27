@@ -106,8 +106,6 @@ select { appearance: none; padding-right: 32px; background: var(--paper) url("da
 .choices .btn { height: 48px; padding: 0 28px; }
 .choice-quiet { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: var(--ink-2); font-weight: 500; }
 .choice-quiet:hover, .choice-quiet[aria-pressed="true"] { background: var(--frame); color: var(--ink); }
-.btn-conflict { border-color: var(--conflict); background: var(--conflict); color: var(--canvas); }
-.btn-conflict:hover:not(:disabled) { background: #ff927b; }
 /* While the form is open its own button is the main one. */
 .choices:has([aria-pressed="true"]) .btn { border-color: transparent; background: none; color: var(--ink-2); }
 .choices:has([aria-pressed="true"]) .btn[aria-pressed="true"] { background: var(--frame); color: var(--ink); }

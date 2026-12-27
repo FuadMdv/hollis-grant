@@ -7,14 +7,16 @@ import { formatMoment, TODAY } from "@/lib/clock";
 import type { CaseView } from "@/server/case-views";
 import { DateInput } from "../DateInput";
 import { Drawer } from "../Drawer";
+import { DepositFill } from "./DepositFill";
 import { useCaseStep } from "./useCaseStep";
 
 const FIRST_ROWS = 6;
 
-/** Work that is not on an invoice yet. */
+/** Work that is not on an invoice yet, laid into the deposit. A piece of the bar and its line below light up together. */
 export function TimeCard({ item }: { item: CaseView }) {
-  const { id, time, next, mayLead, attorney } = item;
+  const { id, time, next, held, mayLead, attorney } = item;
   const [isAdding, setAdding] = useState(false);
+  const [chosenId, setChosenId] = useState<string | null>(null);
   const [showsAll, setShowsAll] = useState(false);
   const { isBusy, problem, take } = useCaseStep(id);
   return (
@@ -31,10 +33,11 @@ export function TimeCard({ item }: { item: CaseView }) {
             : <small>{attorney} makes the invoice</small>)}
         </div>
         {problem && <p className="bad" role="status">{problem}</p>}
+        {time.length > 0 && <DepositFill time={time} held={held} chosenId={chosenId} onChoose={(id) => { setChosenId(id); setShowsAll(true); }} />}
         {time.length > 0 && <p className="quiet">{payment(next)}</p>}
         <ul className="lines">
           {(showsAll ? time : time.slice(0, FIRST_ROWS)).map(({ id, on, note, person, hours, amount }) => (
-            <li key={id}>
+            <li key={id} data-chosen={id === chosenId || undefined} onMouseEnter={() => setChosenId(id)}>
               <time dateTime={on}>{formatMoment(on)}</time>
               <p><b>{note}</b><small>{person}, {hoursOf(hours)}</small></p>
               <span>{dollars(amount)}</span>

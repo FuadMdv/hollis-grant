@@ -87,8 +87,10 @@
   .party { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 48px; margin-bottom: 18px; }
   .party > :first-child { grid-column: 1 / -1; }
   .chain b, .unmatched li:last-child { border: 0; }
-.unmatched b { font-size: 20px; }
+  .unmatched b { font-size: 20px; }
   .verdict-actions .text-button { margin-left: 0; }
+  .verdict-actions .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1 0 100%; }
+  .verdict-actions .choices .btn { grid-row: 1; grid-column: 1 / -1; }
   .checked thead { display: none; }
   .checked tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 10px 14px; border-top: 1px solid var(--line); }
   .checked tr:first-child { border: 0; }
