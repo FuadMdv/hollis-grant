@@ -14,7 +14,7 @@ export function OpenLetter({ inquiry: { id, title, contactName, contactEmail, so
   const hit = check?.hits[0];
   return (
     <article className="mail-letter">
-      <Link className="btn mail-back" href="/"><ArrowLeft /> All inquiries</Link>
+      <Link className="btn mail-back" href="/"><ArrowLeft /> All letters</Link>
       <header>
         <Initials name={contactName} />
         <p><b>{contactName}</b><small>{contactEmail ?? "No email"}</small></p>

@@ -10,14 +10,14 @@ look like "Bright Water Holdings", and nobody remembers that Bright Water owns a
 This app does that search, shows why each name matched, and records the attorney's decision. The firm and all people in it
 are made up.
 
-![Inquiries as mail: the open letter, the names in it, and the conflict they lead to](docs/home.png)
+![Inquiries: every name in a letter, and the way each one leads to a client of the firm](docs/home.png)
 
 ## Screens
 
-- **Inquiries.** The morning desk: how many possible conflicts, whom we may call, how long a decision usually takes. Below are
-  the inquiries of the year by month, the open ones, and the chosen one with the reason for its match. The attorney
-  clears, waives with consent, or declines. A matter can be opened only after that. Most of the older matters come from
-  `src/server/seed-archive.ts`, and all names are made up.
+- **Inquiries.** One letter at a time. Every name in it is a line to the right: the name on file it matches, who that is
+  related to, and the matter where the firm acts for them. The attorney reads the letter beside it and clears, waives with
+  consent, or declines. "All letters" shows the open and the finished ones as a list. A matter can be opened only after a
+  decision. Most of the older matters come from `src/server/seed-archive.ts`, and all names are made up.
 - **One inquiry.** The original text on the left, and beside it the steps from a name in it to the name on file, on to whoever
   it is related to, and to our matter, with the reason at every step. The attorney decides under the last step. The names can
   be read out of the text by the AI and corrected there. Below: the other matches, the time left, what to ask on the call.

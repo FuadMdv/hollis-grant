@@ -5,8 +5,8 @@
 .checks h2 { margin-bottom: 10px; color: var(--ink-3); font-size: 16px; font-weight: 400; }
 .checks ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .check { display: grid; padding: 14px 16px; border-radius: 14px; background: var(--frame); line-height: 1.4; text-decoration: none; transition: transform 150ms, box-shadow 150ms; }
-.check:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgb(24 24 27 / 0.08); }
-.check[data-waits] { background: #ffe9e4; }
+.check:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgb(0 0 0 / 0.4); }
+.check[data-waits] { background: #3a1a14; }
 .check[aria-current] { box-shadow: 0 0 0 2px var(--ink); }
 .check :is(b, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .check span { color: var(--ink-2); }
@@ -61,7 +61,7 @@
 .months-key { display: flex; gap: 18px; padding-right: 14px; color: var(--ink-2); font-size: 15px; }
 .months-key li { display: flex; align-items: center; gap: 8px; }
 .months-key li::before { content: ""; width: 11px; height: 11px; border-radius: 4px; background: var(--accent); }
-.months-key li:last-child::before { background: #ff6a4d; }
+.months-key li:last-child::before { background: var(--conflict); }
 .months .tray-card { padding: 14px 18px 12px; }
 .months-total { display: flex; align-items: baseline; gap: 10px; }
 .months-total span { margin-left: auto; color: var(--ink-2); }
@@ -76,10 +76,10 @@
 .months-columns button { padding: 0 0 6px; border: 0; background: none; }
 .months-pair { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 176px; }
 .months-pair i { width: 15px; height: calc(100% * var(--share)); border-radius: 5px 5px 0 0; background: var(--accent); }
-.months-pair i + i { background: #ff6a4d; }
+.months-pair i + i { background: var(--conflict); }
 .months-columns button { border-radius: 10px; }
-.months-columns button:hover { background: rgb(10 132 224 / 0.05); }
-.months-columns [aria-pressed="true"] { background: rgb(10 132 224 / 0.09); }
+.months-columns button:hover { background: var(--soft); }
+.months-columns [aria-pressed="true"] { background: var(--frame); }
 .months-name { display: block; padding-top: 8px; color: var(--ink-3); font-size: 14px; }
 .months-columns [aria-pressed="true"] .months-name { color: var(--ink); font-weight: 550; }
 
@@ -90,5 +90,6 @@
   .months .tray-card { padding: 14px 12px 12px; }
   .months-pair i { width: 9px; border-radius: 3px 3px 0 0; }
   .months-pair { gap: 2px; }
-  .months-columns button:nth-child(even) .months-name { visibility: hidden; }
+  .months-name { letter-spacing: -0.05em; }
+  .months-columns button:nth-child(odd) .months-name { visibility: hidden; }
 }
