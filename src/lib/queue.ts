@@ -13,6 +13,20 @@ export function queueOf({ stage, possible }: Pick<Sortable, "stage" | "possible"
   return stage === "waiting" && possible > 0 ? "conflict" : "pending";
 }
 
+/** The folders of the mail: every open letter, one of the piles, or what is finished. */
+export type Box = "open" | Queue | "finished";
+
+export function inBox(row: Pick<Sortable, "stage" | "possible">, box: Box): boolean {
+  const queue = queueOf(row);
+  if (box === "open") return queue !== null;
+  return box === "finished" ? queue === null : queue === box;
+}
+
+export function boxLink(box: Box, id?: string): string {
+  const search = new URLSearchParams({ ...(box !== "open" && { box }), ...(id && { id }) }).toString();
+  return search ? `/?${search}` : "/";
+}
+
 const PENDING_ORDER: Stage[] = ["waiting", "unchecked", "unread"];
 
 /** Conflicts first, those with a current client on top. Then calls, then the rest by how close it is to an answer. */

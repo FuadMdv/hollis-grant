@@ -3,8 +3,8 @@ import Link from "next/link";
 import { mapOf, type MapNode } from "@/lib/conflict-map";
 import type { InquiryView } from "@/server/views";
 
-const ROW = 124;
-const FAN = 56;
+const ROW = 88;
+const FAN = 48;
 
 /** The letter opened up: a line runs from it to every name, and on through our file to the matter it touches. */
 export function ConflictMap({ inquiry: { contactName, parties, check } }: { inquiry: InquiryView }) {

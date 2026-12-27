@@ -13,8 +13,7 @@ export function DecisionPane({ inquiry }: { inquiry: InquiryView }) {
   return (
     <section className="answer" aria-label="Can we act?">
       <header data-tone={tone}>
-        {tone === "conflict" ? <ShieldAlert /> : tone === "clear" ? <CircleCheck /> : <CircleHelp />}
-        <h2>{title}</h2>
+        <h2>{tone === "conflict" ? <ShieldAlert /> : tone === "clear" ? <CircleCheck /> : <CircleHelp />}{title}</h2>
         <p>{note}</p>
       </header>
       <div className="answer-action">

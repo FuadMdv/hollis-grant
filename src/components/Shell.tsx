@@ -7,9 +7,9 @@ import type { ReactNode } from "react";
 /** `icon` is a rendered element, so a server component can pass the menu in. */
 export type NavItem = { href: string; label: string; icon: ReactNode; count?: number; onPhone?: boolean };
 
-type ShellProps = { company: string; place: string; mark: ReactNode; items: NavItem[]; person: ReactNode; children: ReactNode };
+type ShellProps = { company: string; mark: ReactNode; items: NavItem[]; person: ReactNode; children: ReactNode };
 
-export function Shell({ company, place, mark, items, person, children }: ShellProps) {
+export function Shell({ company, mark, items, person, children }: ShellProps) {
   const path = usePathname();
   const isOpen = (href: string) => (href === "/" ? path === "/" || path.startsWith("/inquiries") : path.startsWith(href));
 
@@ -25,11 +25,11 @@ export function Shell({ company, place, mark, items, person, children }: ShellPr
 
   return (
     <div className="app">
-      {/* On a phone this column becomes the bar at the top, and the menu moves to the bottom. */}
+      {/* A narrow rail. On a phone it becomes the bar at the top, and the menu moves to the bottom. */}
       <aside className="side">
         <div className="brand">
           <span className="brand-mark">{mark}</span>
-          <div><b>{company}</b><small>{place}</small></div>
+          <b>{company}</b>
         </div>
         <nav className="nav">{links}</nav>
         {person}

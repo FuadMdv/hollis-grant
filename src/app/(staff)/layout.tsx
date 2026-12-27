@@ -21,11 +21,11 @@ export default async function StaffLayout({ children }: { children: React.ReactN
     { href: "/matters", label: "Matters", icon: <FolderClosed /> },
     { href: "/deadlines", label: "Dates", icon: <CalendarClock /> },
     { href: "/billing", label: "Billing", icon: <Receipt /> },
-    ...(person.role === "paralegal" ? [] : [{ href: "/log", label: "Conflict log", icon: <ScrollText /> }]),
-    { href: "/intake", label: "Website form", icon: <Globe />, onPhone: false },
+    ...(person.role === "paralegal" ? [] : [{ href: "/log", label: "Log", icon: <ScrollText /> }]),
+    { href: "/intake", label: "Website", icon: <Globe />, onPhone: false },
   ];
   return (
-    <Shell company="Hollis & Grant" place="Law firm, Chicago" mark={<Scale />} items={items} person={<PersonSwitch person={person} people={people} />}>
+    <Shell company="Hollis & Grant" mark={<Scale />} items={items} person={<PersonSwitch person={person} people={people} />}>
       {children}
     </Shell>
   );
