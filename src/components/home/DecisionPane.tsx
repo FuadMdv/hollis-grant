@@ -7,7 +7,7 @@ import { OUTCOME_LABEL } from "@/lib/workflow";
 import type { InquiryView } from "@/server/views";
 
 /** Can we act for this person? The answer, what it rests on, and the button. */
-export function DecisionPane({ inquiry }: { inquiry: InquiryView }) {
+export function DecisionPane({ inquiry, returnTo }: { inquiry: InquiryView; returnTo: string }) {
   const { id, stage } = inquiry;
   const { title, note, tone } = wordsFor(inquiry);
   return (
@@ -19,7 +19,7 @@ export function DecisionPane({ inquiry }: { inquiry: InquiryView }) {
       <div className="answer-action">
         {stage === "unread"
           ? <Link className="btn btn-primary" href={`/inquiries/${id}`}><ListChecks /> Pick out the names</Link>
-          : <NextStep inquiry={inquiry} returnTo={`/?id=${id}`} />}
+          : <NextStep inquiry={inquiry} returnTo={returnTo} />}
       </div>
     </section>
   );
@@ -36,8 +36,9 @@ function wordsFor(inquiry: InquiryView): Words {
     if (hit) return { tone: "conflict", title: "Possible conflict", note: hit.reading };
     return { tone: "open", title: "No match on file", note: `${check!.searched.names} names compared. An attorney still has to confirm.` };
   }
-  const { decidedBy, decidedAt, reason, outcome } = decision!;
-  const decided = `${OUTCOME_LABEL[outcome]} by ${decidedBy}, ${formatDate(decidedAt)}.`;
+  const { decidedBy, decidedAt, reason, outcome, consentFrom } = decision!;
+  const consent = consentFrom ? ` Written consent from ${consentFrom}.` : "";
+  const decided = `${OUTCOME_LABEL[outcome]} by ${decidedBy}, ${formatDate(decidedAt)}.${consent}`;
   if (matterNumber) return { tone: "clear", title: "Now a client", note: <>{decided} <Link href={`/matters/${matterNumber}`}>Open matter {matterNumber}</Link></> };
   if (stage === "declined") return { tone: "open", title: "Declined", note: `${decided} ${reason ?? ""}` };
   return { tone: "clear", title: "OK to call", note: <>{decided} {contactEmail && <a href={`mailto:${contactEmail}`}>{contactEmail}</a>}</> };

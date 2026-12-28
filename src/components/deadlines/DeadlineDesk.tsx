@@ -1,91 +1,102 @@
 "use client";
 
-import { CalendarDays, CalendarClock, UserCheck } from "lucide-react";
+import { CalendarCheck, CalendarClock } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { daysBetween, formatDate, formatDay, formatMoment, TODAY } from "@/lib/clock";
+import { daysBetween, formatDay, formatMoment, TODAY } from "@/lib/clock";
 import type { DeadlineView } from "@/server/case-views";
-import { DeadlineButton } from "../matter/DatesCard";
+import { Entry, Folders, Mail } from "../Mail";
+import { confirmationOf, DeadlineButton } from "../matter/DatesCard";
 
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
-/** So many of the later dates show at first. */
-const FIRST_LATER = 4;
+type Box = "confirm" | "today" | "open" | "done";
+const BOXES: { id: Box; label: string; holds: (deadline: DeadlineView) => boolean }[] = [
+  { id: "confirm", label: "To confirm", holds: ({ confirmedBy, doneOn }) => !confirmedBy && !doneOn },
+  { id: "today", label: "Due today", holds: ({ on, doneOn }) => on === TODAY && !doneOn },
+  { id: "open", label: "All open", holds: ({ doneOn }) => !doneOn },
+  { id: "done", label: "Done", holds: ({ doneOn }) => Boolean(doneOn) },
+];
 
 const keyOf = ({ matterId, id }: DeadlineView) => `${matterId}/${id}`;
 
-/** Two weeks of dates from every matter, and the chosen one. */
+/** The dates of every matter: a folder of them on the left, two weeks and the chosen date on the right. */
 export function DeadlineDesk({ deadlines, weeks }: { deadlines: DeadlineView[]; weeks: string[][] }) {
+  const datesIn = (id: Box) => deadlines.filter(BOXES.find((box) => box.id === id)!.holds);
+  const toConfirm = datesIn("confirm").length;
+  const [boxId, setBoxId] = useState<Box>(toConfirm ? "confirm" : "open");
   const [chosenKey, setChosenKey] = useState<string | null>(null);
-  const [showsAll, setShowsAll] = useState(false);
-  // The first thing to look at: a date nobody has confirmed, then the nearest one.
-  const open = deadlines.filter(({ doneOn }) => !doneOn);
-  const chosen = deadlines.find((deadline) => keyOf(deadline) === chosenKey) ?? open.find((deadline) => deadline.mayConfirm) ?? open[0] ?? deadlines[0];
-  const lastDay = weeks[weeks.length - 1][4];
-  const later = deadlines.filter(({ on }) => on > lastDay);
-
-  const item = (deadline: DeadlineView) => (
-    <button key={keyOf(deadline)} aria-pressed={deadline === chosen} data-done={deadline.doneOn ? true : undefined} data-open={deadline.confirmedBy ? undefined : true} onClick={() => setChosenKey(keyOf(deadline))}>
-      <b>{deadline.client}</b>
-      <small>{deadline.title}</small>
-    </button>
-  );
+  const shown = datesIn(boxId);
+  // A date that was just confirmed leaves its folder but stays open.
+  const picked = deadlines.find((deadline) => keyOf(deadline) === chosenKey);
+  const chosen = picked ?? shown.find(({ mayConfirm }) => mayConfirm) ?? shown[0] ?? deadlines[0];
 
   return (
+    <Mail
+      onPhone={picked ? "letter" : "list"}
+      bar={
+        <>
+          <Folders openId={boxId} onOpen={(id) => { setBoxId(id); setChosenKey(null); }} folders={BOXES.map(({ id, label }) => ({ id, label, count: datesIn(id).length }))} />
+          <p>{formatDay(TODAY)}</p>
+        </>
+      }
+      title={toConfirm ? `${toConfirm} ${toConfirm === 1 ? "date" : "dates"} to confirm` : "Every date is confirmed"}
+      open={
+        <>
+          <TwoWeeks deadlines={deadlines} weeks={weeks} chosen={chosen} onChoose={(deadline) => setChosenKey(keyOf(deadline))} />
+          <ChosenDate deadline={chosen} onBack={() => setChosenKey(null)} />
+        </>
+      }
+    >
+      <ul>
+        {shown.map((deadline) => (
+          <Entry
+            key={keyOf(deadline)} isOpen={deadline === chosen} onOpen={() => setChosenKey(keyOf(deadline))}
+            name={deadline.client} side={deadline.on === TODAY ? "Today" : formatMoment(deadline.on)} line={deadline.title} state={confirmationOf(deadline)}
+          />
+        ))}
+      </ul>
+      {!shown.length && <p className="quiet">No dates here.</p>}
+    </Mail>
+  );
+}
+
+type TwoWeeksProps = { deadlines: DeadlineView[]; weeks: string[][]; chosen: DeadlineView; onChoose: (deadline: DeadlineView) => void };
+
+function TwoWeeks({ deadlines, weeks, chosen, onChoose }: TwoWeeksProps) {
+  return (
     <div className="diary">
-      <section className="tray">
-        <header>
-          <h2><CalendarDays /> Next two weeks</h2>
-          <p className="diary-key">To confirm</p>
-        </header>
-        <div className="tray-card">
-          <ul className="diary-names" aria-hidden="true">{WEEKDAYS.map((name) => <li key={name}>{name}</li>)}</ul>
-          <ol className="diary-days">
-            {weeks.flat().map((day) => {
-              const due = deadlines.filter(({ on }) => on === day);
-              return (
-                <li key={day} data-today={day === TODAY || undefined} data-empty={!due.length || undefined}>
-                  <time dateTime={day}>{day === TODAY ? "Today" : formatMoment(day)}</time>
-                  {due.map(item)}
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      </section>
-      <div>
-        {chosen && <DeadlineCard deadline={chosen} />}
-        {later.length > 0 && (
-          <section className="tray later">
-            <header>
-              <h2><CalendarClock /> Later</h2>
-              {later.length > FIRST_LATER && <button className="text-button" onClick={() => setShowsAll(!showsAll)}>{showsAll ? "Show fewer" : `Show all ${later.length}`}</button>}
-            </header>
-            <ul className="tray-card">{(showsAll ? later : later.slice(0, FIRST_LATER)).map((deadline) => <li key={keyOf(deadline)}><time dateTime={deadline.on}>{formatMoment(deadline.on)}</time>{item(deadline)}</li>)}</ul>
-          </section>
-        )}
-      </div>
+      <header><h2>Next two weeks</h2><p>To confirm</p></header>
+      <ul className="diary-names" aria-hidden="true">{WEEKDAYS.map((name) => <li key={name}>{name}</li>)}</ul>
+      <ol className="diary-days">
+        {weeks.flat().map((day) => (
+          <li key={day} data-today={day === TODAY || undefined}>
+            <time dateTime={day}>{day === TODAY ? "Today" : formatMoment(day)}</time>
+            {deadlines.filter(({ on }) => on === day).map((deadline) => (
+              <button key={keyOf(deadline)} aria-pressed={deadline === chosen} data-done={deadline.doneOn ? true : undefined} data-open={deadline.confirmedBy ? undefined : true} onClick={() => onChoose(deadline)}>
+                <b>{deadline.client}</b>
+                <small>{deadline.title}</small>
+              </button>
+            ))}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
 
-function DeadlineCard({ deadline }: { deadline: DeadlineView }) {
-  const { title, on, matterTitle, number, addedBy, confirmedBy, doneOn } = deadline;
+function ChosenDate({ deadline, onBack }: { deadline: DeadlineView; onBack: () => void }) {
+  const { title, on, matterTitle, number, doneOn } = deadline;
   const days = daysBetween(TODAY, on);
+  const when = doneOn ? "" : days === 0 ? ", today" : days < 0 ? ", overdue" : `, in ${days} ${days === 1 ? "day" : "days"}`;
   return (
-    <section className="tray deadline">
-      <h2><UserCheck /> {doneOn ? "Done" : confirmedBy ? "Confirmed" : "To confirm"}</h2>
-      <div className="tray-card">
-        <h3>{title}</h3>
-        <p>{formatDay(on)}{doneOn ? "" : days === 0 ? ", today" : `, in ${days} ${days === 1 ? "day" : "days"}`}</p>
-        <dl className="facts">
-          <div><dt>Matter</dt><dd><Link href={`/matters/${number}`}>{matterTitle}</Link></dd></div>
-          <div><dt>Added by</dt><dd>{addedBy}</dd></div>
-          <div><dt>Confirmed by</dt><dd>{confirmedBy ?? "Nobody yet"}</dd></div>
-          {doneOn && <div><dt>Done</dt><dd>{formatDate(doneOn)}</dd></div>}
-        </dl>
-        <DeadlineButton deadline={deadline} isMain />
-      </div>
+    <section className="answer" aria-label="Chosen date">
+      <button className="btn open-back" onClick={onBack}>Back</button>
+      <header>
+        <h2>{doneOn ? <CalendarCheck /> : <CalendarClock />} {title}</h2>
+        <p>{formatDay(on)}{when}. <Link href={`/matters/${number}`}>{matterTitle}</Link></p>
+      </header>
+      <DeadlineButton deadline={deadline} isMain />
     </section>
   );
 }

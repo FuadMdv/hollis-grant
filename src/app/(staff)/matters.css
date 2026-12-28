@@ -1,22 +1,16 @@
-/* Matters: the case files on the desk of each attorney. */
+/* Matters: the attorneys and their case files. */
 
 .search { display: flex; align-items: center; gap: 10px; width: 320px; height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--ink-3); }
 .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); }
 .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
-/* ---------- A desk for each attorney ---------- */
+/* ---------- The case files of one attorney ---------- */
 
-.found { margin-bottom: 14px; color: var(--ink-2); }
-.found .text-button { margin-left: 8px; }
-.attorney { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
-.attorney:first-child { padding-top: 0; border-top: 0; }
-.desk-person { display: flex; align-items: center; gap: 11px; padding: 0; border: 0; background: none; text-align: left; line-height: 1.3; }
-.desk-person .initials { color: var(--accent); }
-.desk-person:hover b { text-decoration: underline; text-underline-offset: 4px; }
-.desk-person :is(b, small) { display: block; }
-.attorney ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.case-files { padding: 4px 28px 24px; }
+.case-files > .btn { margin-top: 14px; }
+.case-files ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
-.case-file { position: relative; display: grid; align-content: start; width: 100%; height: 100%; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); line-height: 1.35; text-align: left; text-decoration: none; transition: background 150ms; }
+.case-file { position: relative; display: grid; align-content: start; width: 100%; height: 100%; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); line-height: 1.35; text-align: left; text-decoration: none; transition: background 150ms; }
 .case-file:hover { background: var(--frame); }
 /* Only what is due today is lit. */
 .case-file[data-today] { background: #14403a; box-shadow: none; }
@@ -38,9 +32,12 @@
 .drawer-names :is(small, b) { display: block; }
 .drawer-names small, .drawer-names p { color: var(--ink-3); font-size: 15px; }
 .drawer-names b { font-size: 18px; }
+.people .drawer-names { margin: 0; }
+.people .drawer-names li:first-child { padding-top: 4px; border-top: 0; }
 
+@media (max-width: 1180px) { .case-files ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) {
   .search { width: 100%; }
-  .attorney { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px 0; }
-  .attorney ul { grid-template-columns: minmax(0, 1fr); }
+  .case-files { padding-inline: 16px; }
+  .case-files ul { grid-template-columns: minmax(0, 1fr); }
 }

@@ -7,7 +7,7 @@ import { MoneyCard } from "@/components/matter/MoneyCard";
 import { StartCard } from "@/components/matter/StartCard";
 import { TimeCard } from "@/components/matter/TimeCard";
 import { PartyList } from "@/components/matters/MatterDrawer";
-import { PageHead } from "@/components/ui";
+import { Mail } from "@/components/Mail";
 import { AREA_LABEL } from "@/lib/types";
 import { cases, service } from "@/server";
 import { currentPerson } from "@/server/session";
@@ -23,21 +23,20 @@ export default async function MatterPage({ params }: PageProps<"/matters/[number
   const isWorking = item.step === "working";
 
   return (
-    <>
-      <PageHead title={item.title} note={`${number}. ${AREA_LABEL[item.area]}. ${item.attorney} is responsible.`}>
-        <Link className="btn" href="/matters"><ArrowLeft /> All matters</Link>
-      </PageHead>
-      <div className="case">
-        {isWorking && <TimeCard item={item} />}
-        <div>
-          {!isWorking && <StartCard item={item} />}
+    <Mail
+      onPhone="both"
+      bar={<><Link className="btn" href="/matters"><ArrowLeft /> All matters</Link><p>{number}</p></>}
+      title={item.title}
+      open={
+        <>
+          {isWorking ? <TimeCard item={item} /> : <StartCard item={item} />}
           <DatesCard matterId={item.id} deadlines={deadlines.filter((deadline) => deadline.number === number)} />
-        </div>
-        <div>
-          {(item.topUp > 0 || item.invoices.length > 0) && <MoneyCard item={item} />}
-          <section className="tray people"><h2><Users /> People</h2><div className="tray-card"><PartyList parties={parties} /></div></section>
-        </div>
-      </div>
-    </>
+        </>
+      }
+    >
+      <p className="quiet">{AREA_LABEL[item.area]}, {item.attorney}</p>
+      {(item.topUp > 0 || item.invoices.length > 0) && <MoneyCard item={item} />}
+      <section className="tray people"><h2><Users /> People</h2><PartyList parties={parties} /></section>
+    </Mail>
   );
 }

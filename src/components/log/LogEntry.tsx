@@ -1,43 +1,34 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CircleCheck, CircleHelp } from "lucide-react";
 import Link from "next/link";
 import { formatDate } from "@/lib/clock";
 import { OUTCOME_LABEL } from "@/lib/workflow";
 import type { LogRow } from "@/server/views";
+import { ConflictMap } from "../home/ConflictMap";
+import { OpenHead } from "../Mail";
 
-/** One check written out the way it would lie in the ethics file. */
-export function LogEntry({ row }: { row: LogRow }) {
-  const { inquiryId, title, names, searched, ranBy, ranAt, decision } = row;
+/** One check the way it lies in the ethics file: every name and every match. */
+export function LogEntry({ row: { inquiryId, title, map, searched, ranBy, ranAt }, back }: { row: LogRow; back: string }) {
   return (
-    <article className="card record">
-      <h2>{title}</h2>
-      <ul>
-        {names.map(({ name, matches }) => (
-          <li key={name}>
-            <b>{name}</b>
-            {matches.length ? matches.map((match) => <p key={match}>{match}</p>) : <p>No match on file</p>}
-          </li>
-        ))}
-      </ul>
-      <footer>
-        {decision ? (
-          <>
-            <h3>{OUTCOME_LABEL[decision.outcome]}</h3>
-            {decision.reason && <p>{decision.reason}</p>}
-            {decision.consentFrom && <p>Written consent from {decision.consentFrom}.</p>}
-            <p className="record-signature">{decision.decidedBy}<span>{formatDate(decision.decidedAt)}</span></p>
-            <Link href={`/inquiries/${inquiryId}`}>Read the inquiry</Link>
-          </>
-        ) : (
-          <>
-            <h3>No decision yet</h3>
-            <Link className="btn btn-primary" href={`/inquiries/${inquiryId}`}>Open the inquiry<ArrowRight /></Link>
-          </>
-        )}
-      </footer>
-      <details>
-        <summary>About this check</summary>
-        <p>{inquiryId}. {ranBy} compared {searched.names} names in {searched.matters} matters on {formatDate(ranAt)}.</p>
-      </details>
-    </article>
+    <>
+      <OpenHead title={title} note={`${inquiryId}, checked by ${ranBy} on ${formatDate(ranAt)}`} back={back} />
+      <ConflictMap from={title.split(" v. ")[0]} rows={map} searched={searched} />
+    </>
+  );
+}
+
+/** Who decided and why, or the way to the decision. */
+export function LogDecision({ row: { inquiryId, decision } }: { row: LogRow }) {
+  return (
+    <section className="answer" aria-label="Decision">
+      {decision ? (
+        <header>
+          <h2><CircleCheck /> {OUTCOME_LABEL[decision.outcome]}</h2>
+          <p>{decision.decidedBy}, {formatDate(decision.decidedAt)}. {decision.reason}{decision.consentFrom && ` Written consent from ${decision.consentFrom}.`}</p>
+        </header>
+      ) : (
+        <header><h2><CircleHelp /> No decision yet</h2><p>An attorney decides on the inquiry itself.</p></header>
+      )}
+      <Link className={decision ? "btn" : "btn btn-primary"} href={`/inquiries/${inquiryId}`}>{decision ? "Read the inquiry" : "Open the inquiry"} <ArrowRight /></Link>
+    </section>
   );
 }

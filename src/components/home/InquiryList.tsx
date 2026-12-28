@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Initials } from "@/components/Initials";
+import { Entry } from "@/components/Mail";
 import { formatMoment } from "@/lib/clock";
 import { boxLink, queueOf, type Box } from "@/lib/queue";
 import type { Stage } from "@/lib/workflow";
@@ -25,14 +24,10 @@ export function InquiryList({ rows, box, selectedId }: InquiryListProps) {
       {rows.map((row) => {
         const isConflict = queueOf(row) === "conflict";
         return (
-          <li key={row.id}>
-            <Link href={boxLink(box, row.id)} scroll={false} aria-current={row.id === selectedId || undefined}>
-              <Initials name={row.name} />
-              <p><b>{row.name}</b><time dateTime={row.receivedAt}>{formatMoment(row.receivedAt)}</time></p>
-              <span>{row.against ? `Against ${row.against}` : "Other side not known"}</span>
-              <em data-conflict={isConflict || undefined}>{isConflict ? "Possible conflict" : RESULT[row.stage]}</em>
-            </Link>
-          </li>
+          <Entry
+            key={row.id} href={boxLink(box, row.id)} isOpen={row.id === selectedId} name={row.name} side={formatMoment(row.receivedAt)}
+            line={row.against ? `Against ${row.against}` : "Other side not known"} state={isConflict ? "Possible conflict" : RESULT[row.stage]} isBad={isConflict}
+          />
         );
       })}
     </ul>

@@ -1,30 +1,20 @@
+import { Scale } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
-export function SiteHeader() {
+/** The name of the firm on top, two panes, and the small print. */
+export function SiteFrame({ children }: { children: ReactNode }) {
   return (
-    <header className="site-header">
-      <Link className="site-name" href="/intake">Hollis & Grant</Link>
-      <nav>
-        <Link href="/intake#areas">What we do</Link>
-        <Link href="/intake#next">How it works</Link>
-        <Link href="/intake#write">Write to us</Link>
-      </nav>
-    </header>
-  );
-}
-
-export function SiteFooter() {
-  return (
-    <footer className="site-footer">
-      <div>
-        <p className="site-name">Hollis & Grant</p>
+    <div className="site">
+      <header className="site-header">
+        <Link className="site-name" href="/intake"><span className="brand-mark"><Scale /></span> Hollis &amp; Grant</Link>
         <p>West Randolph Street, Fulton Market, Chicago</p>
-        <p>office@hollisgrant.example</p>
-      </div>
-      <div>
+      </header>
+      {children}
+      <footer className="site-footer">
         <p>This page is general information, not legal advice. Writing to us does not make you a client.</p>
-        <p>Photo: Unsplash</p>
-      </div>
-    </footer>
+        <p>office@hollisgrant.example</p>
+      </footer>
+    </div>
   );
 }

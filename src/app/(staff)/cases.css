@@ -3,7 +3,7 @@
 .big { display: flex; align-items: baseline; gap: 8px; }
 .big b { font-size: 34px; line-height: 1.2; font-weight: 550; letter-spacing: -0.035em; }
 .big small { font-size: 15px; }
-.tray header > .text-button { margin-right: 14px; font-size: 15px; }
+.tray header > .text-button { font-size: 15px; }
 
 /* What is left of a deposit. Orange when it is time to ask for more; red stays for conflicts. */
 .bar { display: block; flex: 1; height: 8px; border-radius: 4px; background: var(--accent-soft); }
@@ -20,11 +20,6 @@
 
 /* ---------- One matter ---------- */
 
-.case { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 16px; align-items: start; }
-.case > div { display: grid; gap: 16px; }
-.case .tray-card { padding: 16px 18px; }
-.case > .time { grid-column: 1 / -1; }
-.time .tray-card { padding: 18px 22px 16px; }
 .time .big b { font-size: 44px; }
 .time .lines time { width: 60px; }
 .time-total { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -68,67 +63,37 @@
 
 /* ---------- Dates ---------- */
 
-.diary { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
-.diary > div { display: grid; gap: 16px; }
-.diary-key { display: flex; align-items: center; gap: 8px; padding-right: 14px; color: var(--ink-2); font-size: 15px; }
-.diary-key::before { content: ""; width: 11px; height: 11px; border-radius: 4px; background: var(--accent); }
-
-.diary-names, .diary-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.diary-names li { padding: 10px 12px; color: var(--ink-3); font-size: 14px; }
+.diary { display: flex; flex-direction: column; flex: 1; }
+.diary header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 28px 10px; }
+.diary h2 { font-size: 28px; line-height: 1.25; letter-spacing: -0.03em; }
+.diary header p { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 15px; }
+.diary header p::before { content: ""; width: 11px; height: 11px; border-radius: 4px; background: var(--accent); }
+.diary-names, .diary-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-inline: 16px; }
+.diary-names li { padding: 8px 12px; color: var(--ink-3); font-size: 14px; }
+.diary-days { flex: 1; }
 .diary-days > li { min-height: 210px; padding: 8px 6px; border-top: 1px solid var(--line); }
 .diary-days > li:not(:nth-child(5n + 1)) { border-left: 1px solid var(--line); }
 .diary-days time { display: block; padding: 0 6px 4px; color: var(--ink-3); font-size: 14px; }
 .diary-days [data-today] time { color: var(--accent); font-weight: 600; }
-
-.diary :is(.diary-days, .later) li button { display: block; width: 100%; margin-bottom: 4px; padding: 7px 8px; border: 0; border-radius: 9px; background: none; text-align: left; line-height: 1.3; }
-.diary button :is(b, small) { display: block; overflow-wrap: anywhere; }
-.diary button b { font-size: 15px; }
-.diary button small { color: var(--ink-2); }
-.diary :is(.diary-days, .later) li button:hover { background: var(--frame); }
-.diary :is(.diary-days, .later) li button[data-open] { background: #14403a; }
-.diary :is(.diary-days, .later) li button[data-done] small { color: var(--ink-3); }
-.diary button[data-done] b { color: var(--ink-3); font-weight: 400; }
-.diary :is(.diary-days, .later) li button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
-
-.deadline .tray-card { padding: 18px; }
-.deadline h3 { font-size: 24px; line-height: 1.25; font-weight: 550; letter-spacing: -0.025em; }
-.deadline .facts { margin: 14px 0 18px; }
-.deadline .facts dt { flex: none; }
-.deadline .btn { width: 100%; }
-.later .tray-card { padding: 8px 10px; }
-.later li { display: flex; align-items: center; gap: 10px; }
-.later li time { flex: none; width: 50px; color: var(--ink-3); font-size: 14px; }
-.diary .later li button { margin: 4px 0; }
+.diary-days button { display: block; width: 100%; margin-bottom: 4px; padding: 7px 8px; border: 0; border-radius: 9px; background: none; text-align: left; line-height: 1.3; }
+.diary-days button :is(b, small) { display: block; overflow-wrap: anywhere; }
+.diary-days button b { font-size: 15px; }
+.diary-days button small { color: var(--ink-2); }
+.diary-days button:hover { background: var(--frame); }
+.diary-days button[data-open] { background: #14403a; }
+.diary-days button[data-done] :is(b, small) { color: var(--ink-3); font-weight: 400; }
+.diary-days button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
 
 /* ---------- Billing ---------- */
 
-.billing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.clients { grid-column: span 2; }
-.clients .tray-card { padding: 6px 12px 12px; }
-.clients ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.deposit { display: grid; align-content: start; width: 100%; height: 100%; padding: 16px 18px 18px; border: 0; border-radius: 14px; background: var(--frame); line-height: 1.35; text-align: left; transition: background 150ms; }
-.deposit:hover { background: #1b2a27; }
-.deposit[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
-.deposit b { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.deposit strong { margin-top: 14px; font-size: 28px; line-height: 1.2; font-weight: 550; letter-spacing: -0.035em; }
-.deposit .bar { margin: 12px 0 14px; background: var(--line-strong); }
-
-.invoice .tray-card { display: flex; flex-direction: column; padding: 18px; }
-.invoice .choice-person :is(b, small) { display: block; }
-.invoice .big { margin-top: 18px; }
-.invoice .facts { margin: 14px 0 20px; }
-.invoice .btn { margin-top: auto; height: 48px; }
-
-@media (max-width: 1180px) {
-  .case, .diary { grid-template-columns: minmax(0, 1fr); }
-  .clients, .invoice { grid-column: 1 / -1; }
-}
+.account { padding: 4px 28px 24px; }
+.account .big b { font-size: 44px; }
+.account .facts { margin-top: 18px; }
+.totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: auto; padding: 18px 28px; border-top: 1px solid var(--line-strong); background: var(--canvas); background-clip: padding-box; }
+.totals dt { color: var(--ink-3); }
+.totals dd { font-size: 28px; line-height: 1.3; font-weight: 550; letter-spacing: -0.03em; }
 
 @media (max-width: 860px) {
-  .billing { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .clients ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .deposit { padding: 12px 13px 14px; }
-  .deposit strong { font-size: 24px; }
   .lines li { flex-wrap: wrap; gap: 4px 12px; }
   .lines time { width: 100%; }
   .dates .lines { display: grid; gap: 14px; }
@@ -136,7 +101,6 @@
   .dates .lines li:not(:first-child) { padding-top: 16px; }
   .time .lines time { width: 52px; }
   .time-total { flex-wrap: wrap; }
-  .time .tray-card { padding-inline: 16px; }
   .fill ul { height: 72px; }
   .fill button { padding: 0 8px; font-size: 15px; }
   .fill [data-narrow] button { font-size: 0; }
@@ -144,11 +108,11 @@
   .fill .fill-left { font-size: 15px; }
   .time-total + .quiet { margin-top: 12px; }
 
-  /* The calendar becomes a list of the days that have something. */
-  .diary > div { display: contents; }
-  .deadline { order: -1; }
-  .diary-names { display: none; }
-  .diary-days { grid-template-columns: minmax(0, 1fr); padding: 8px 10px; }
-  .diary-days > li, .diary-days > li:not(:nth-child(5n + 1)) { min-height: 0; border: 0; }
-  .diary-days [data-empty] { display: none; }
+  /* The list already shows every date, so the calendar is left out. */
+  .diary { display: none; }
+  .answer:has(.open-back) { flex-direction: column; align-items: flex-start; border: 0; }
+  .answer:has(.open-back) header { flex: none; }
+  .account { padding-inline: 16px; }
+  .totals { padding-inline: 16px; }
+  .totals dd { font-size: 24px; }
 }

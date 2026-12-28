@@ -1,82 +1,104 @@
 "use client";
 
-import { ArrowUpRight, PiggyBank, Receipt } from "lucide-react";
+import { ArrowUpRight, Receipt } from "lucide-react";
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { dollars, hoursOf } from "@/lib/case-file";
-import { formatDate } from "@/lib/clock";
+import { formatDate, formatDay, TODAY } from "@/lib/clock";
 import type { CaseView } from "@/server/case-views";
-import { Initials } from "../Initials";
+import { Entry, Folders, Mail, OpenHead } from "../Mail";
+import { DepositFill } from "../matter/DepositFill";
 import { payment } from "../matter/TimeCard";
 import { useCaseStep } from "../matter/useCaseStep";
 
-const FIRST_CLIENTS = 6;
+type Box = "all" | "owed" | "low";
+const BOXES: { id: Box; label: string; holds: (item: CaseView) => boolean }[] = [
+  { id: "all", label: "All clients", holds: () => true },
+  { id: "owed", label: "Owe us", holds: ({ owed }) => owed > 0 },
+  { id: "low", label: "Deposit running low", holds: ({ topUp }) => topUp > 0 },
+];
 
-/** The deposit of every client with a bar of what is left, the most unbilled work on top, and the next invoice of the chosen one. */
+/** The clients with their money on the left, and the deposit and the next invoice of the chosen one. */
 export function BillingDesk({ items }: { items: CaseView[] }) {
+  const [boxId, setBoxId] = useState<Box>("all");
   const [chosenId, setChosenId] = useState<string | null>(null);
-  const [showsAll, setShowsAll] = useState(false);
-  // An unpaid invoice comes first, then the most hours that nobody has billed.
-  const sorted = [...items].sort((a, b) => b.owed - a.owed || b.next.amount - a.next.amount || a.number.localeCompare(b.number));
-  const chosen = items.find(({ id }) => id === chosenId) ?? sorted[0];
+  const clientsIn = (id: Box) => items.filter(BOXES.find((box) => box.id === id)!.holds);
+  const total = (pick: (item: CaseView) => number) => items.reduce((sum, item) => sum + pick(item), 0);
+  // An unpaid invoice comes first, then the most work that nobody has billed.
+  const shown = clientsIn(boxId).sort((a, b) => b.owed - a.owed || b.next.amount - a.next.amount || a.number.localeCompare(b.number));
+  const picked = items.find(({ id }) => id === chosenId);
+  const chosen = picked ?? shown[0] ?? items[0];
+
+  return (
+    <Mail
+      onPhone={picked ? "letter" : "list"}
+      bar={<><Folders openId={boxId} onOpen={(id) => { setBoxId(id); setChosenId(null); }} folders={BOXES.map(({ id, label }) => ({ id, label, count: clientsIn(id).length }))} /><p>{formatDay(TODAY)}</p></>}
+      title={total((item) => item.owed) ? `Clients owe ${dollars(total((item) => item.owed))}` : "Every invoice is paid"}
+      open={
+        <>
+          <Account key={chosen.id} item={chosen} onBack={() => setChosenId(null)} />
+          <dl className="totals">
+            <div><dt>Not billed yet, all clients</dt><dd>{dollars(total((item) => item.next.amount))}</dd></div>
+            <div><dt>Deposits we hold</dt><dd>{dollars(total((item) => item.held))}</dd></div>
+          </dl>
+          <NextInvoice key={`${chosen.id} invoice`} item={chosen} />
+        </>
+      }
+    >
+      <ul>
+        {shown.map((item) => (
+          <Entry
+            key={item.id} isOpen={item === chosen} onOpen={() => setChosenId(item.id)} name={item.client} side={dollars(item.held)}
+            line={`${dollars(item.next.amount)} not billed`} state={item.owed ? `Owes ${dollars(item.owed)}` : item.topUp ? "Deposit running low" : "Deposit is fine"} isBad={item.owed > 0}
+          />
+        ))}
+      </ul>
+      {!shown.length && <p className="quiet">No clients here.</p>}
+    </Mail>
+  );
+}
+
+function Account({ item, onBack }: { item: CaseView; onBack: () => void }) {
+  const { client, number, attorney, held, deposit, topUp, time, next, invoices: [last] } = item;
+  const [workId, setWorkId] = useState<string | null>(null);
+  const work = time.find(({ id }) => id === workId);
   return (
     <>
-      <section className="tray clients">
-        <header>
-          <h2><PiggyBank /> Deposits</h2>
-          <button className="text-button" onClick={() => setShowsAll(!showsAll)}>{showsAll ? "Show fewer" : `Show all ${items.length}`}</button>
-        </header>
-        <div className="tray-card">
-          <ul>
-            {(showsAll ? sorted : sorted.slice(0, FIRST_CLIENTS)).map((item) => (
-              <li key={item.id}>
-                <button
-                  className="deposit" aria-pressed={item === chosen} onClick={() => setChosenId(item.id)}
-                >
-                  <b>{item.client}</b>
-                  <strong>{dollars(item.held)}</strong>
-                  <small>left of {dollars(item.deposit)}</small>
-                  <i className="bar" data-low={item.topUp > 0 || undefined} style={{ "--share": Math.min(1, item.held / item.deposit) } as CSSProperties} />
-                  <span className={item.owed ? "bad" : undefined}>{item.owed ? `Owes ${dollars(item.owed)}` : `${dollars(item.next.amount)} not billed`}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-      <NextInvoice key={chosen.id} item={chosen} />
+      <OpenHead title={client} note={`${number}, ${attorney}`} back={onBack}>
+        <Link className="btn" href={`/matters/${number}`}>Open the matter <ArrowUpRight /></Link>
+      </OpenHead>
+      <div className="account">
+        <p className="big"><b>{dollars(held)}</b> <small>left of the {dollars(deposit)} deposit</small></p>
+        {time.length > 0 && <DepositFill time={time} held={held} chosenId={workId} onChoose={setWorkId} />}
+        <p className="quiet">{work ? `${work.note}. ${work.person}, ${hoursOf(work.hours)}, ${dollars(work.amount)}.` : time.length ? "The work that is not on an invoice yet, laid into the deposit." : "Every hour is on an invoice."}</p>
+        <dl className="facts">
+          <div><dt>Not billed yet</dt><dd>{dollars(next.amount)}, {hoursOf(next.hours)}</dd></div>
+          {topUp > 0 && <div><dt>Ask the client for</dt><dd>{dollars(topUp)}</dd></div>}
+          {last && <div><dt>Last invoice</dt><dd>{dollars(last.amount)}, {formatDate(last.on)}</dd></div>}
+        </dl>
+      </div>
     </>
   );
 }
 
-function NextInvoice({ item }: { item: CaseView }) {
-  const { id, client, number, title, next, invoices, step, topUp, mayLead, attorney } = item;
+function NextInvoice({ item: { id, next, invoices, step, mayLead, attorney, owed } }: { item: CaseView }) {
   const { isBusy, problem, take } = useCaseStep(id);
-  const [last] = invoices;
   const unpaid = invoices.find((invoice) => !invoice.paidOn);
+  const note = unpaid
+    ? `Sent ${formatDate(unpaid.on)}. The deposit paid ${dollars(unpaid.fromDeposit)} of ${dollars(unpaid.amount)}.`
+    : step !== "working" ? "The work has not started yet." : next.amount ? payment(next) : "Every hour is on an invoice.";
   return (
-    <section className="tray invoice">
-      <header>
-        <h2><Receipt /> {unpaid ? "Unpaid invoice" : "Next invoice"}</h2>
-        <Link href={`/matters/${number}`} aria-label={`Open ${title}`}><ArrowUpRight /></Link>
-      </header>
-      <div className="tray-card">
-        <div className="choice-person"><Initials name={client} /><p><b>{client}</b><small>{number}, {attorney}</small></p></div>
-        <p className="big"><b>{dollars(unpaid ? item.owed : next.amount)}</b> <small>{unpaid ? `sent ${formatDate(unpaid.on)}` : hoursOf(next.hours)}</small></p>
-        <p className="quiet">{unpaid ? `The deposit paid ${dollars(unpaid.fromDeposit)} of ${dollars(unpaid.amount)}.` : step !== "working" ? "The work has not started yet." : next.amount ? payment(next) : "Every hour is on an invoice."}</p>
-        <dl className="facts">
-          {unpaid && <div><dt>Not billed yet</dt><dd>{dollars(next.amount)}</dd></div>}
-          <div><dt>Deposit left</dt><dd>{dollars(item.held)}</dd></div>
-          {topUp > 0 && <div><dt>Ask the client for</dt><dd>{dollars(topUp)}</dd></div>}
-          {last && !unpaid && <div><dt>Last invoice</dt><dd>{dollars(last.amount)}, {formatDate(last.on)}</dd></div>}
-        </dl>
+    <section className="answer" aria-label="Invoice">
+      <header data-tone={unpaid ? "conflict" : undefined}>
+        <h2><Receipt /> {unpaid ? `${dollars(owed)} not paid` : `Next invoice, ${dollars(next.amount)}`}</h2>
+        <p>{note}</p>
         {problem && <p className="bad" role="status">{problem}</p>}
-        {unpaid ? (
-          <button className="btn btn-primary" disabled={isBusy} onClick={() => take({ do: "invoice paid", id: unpaid.id })}><Receipt /> The client has paid</button>
-        ) : next.amount > 0 && (mayLead
-          ? <button className="btn btn-primary" disabled={isBusy} onClick={() => take({ do: "invoice" })}><Receipt /> Make the invoice</button>
+      </header>
+      {unpaid
+        ? <button className="btn btn-primary" disabled={isBusy} onClick={() => take({ do: "invoice paid", id: unpaid.id })}>The client has paid</button>
+        : next.amount > 0 && (mayLead
+          ? <button className="btn btn-primary" disabled={isBusy} onClick={() => take({ do: "invoice" })}>Make the invoice</button>
           : <p className="quiet">{attorney} makes the invoice.</p>)}
-      </div>
     </section>
   );
 }

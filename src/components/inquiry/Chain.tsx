@@ -11,19 +11,22 @@ export function Chain({ hit, source }: { hit: Hit; source: Source }) {
   const { matter, matterRole, match, partyRole } = hit;
   const stops = stopsOf(hit);
   return (
-    <ol className="chain">
-      <li>
-        <small>{PLACE[source]}, {partyNote(partyRole).toLowerCase()}</small>
-        <b><Pieces pieces={piecesOf(hit, "left")} /></b>
-      </li>
-      {stops.map(({ nameId, pieces, reason }, i) => (
-        <li key={nameId}>
-          <small>{reason}{i === 0 && match.alias && ", another name on file"}</small>
-          <b><Pieces pieces={pieces} /></b>
-          {i === stops.length - 1 && <p>{ON_MATTER[matterRole]} in {matter.number}. {matterLine(matter)}, {matter.attorney}</p>}
+    <section>
+      <h2>How it matches</h2>
+      <ol className="chain">
+        <li>
+          <small>{PLACE[source]}, {partyNote(partyRole).toLowerCase()}</small>
+          <b><Pieces pieces={piecesOf(hit, "left")} /></b>
         </li>
-      ))}
-    </ol>
+        {stops.map(({ nameId, pieces, reason }, i) => (
+          <li key={nameId}>
+            <small>{reason}{i === 0 && match.alias && ", another name on file"}</small>
+            <b><Pieces pieces={pieces} /></b>
+            {i === stops.length - 1 && <p>{ON_MATTER[matterRole]} in {matter.number}. {matterLine(matter)}, {matter.attorney}</p>}
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 

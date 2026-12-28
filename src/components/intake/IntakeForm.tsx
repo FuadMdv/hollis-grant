@@ -3,9 +3,16 @@
 import { Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { AREA_LABEL, AREAS, type Kind } from "@/lib/types";
+import { AREA_LABEL, AREAS, type Area, type Kind } from "@/lib/types";
+import { AreaIcon } from "../AreaIcon";
 import { DateInput } from "../DateInput";
 import { send, useAction } from "../useAction";
+
+const AREA_NOTE: Record<Area, string> = {
+  employment: "Let go, not paid, or treated unfairly",
+  business: "A customer or partner broke their word",
+  real_estate: "A sale, a lease or a repair went wrong",
+};
 
 type OtherSide = { key: number; name: string; kind: Kind };
 const MAX_NAMES = 5;
@@ -47,7 +54,12 @@ export function IntakeForm() {
       <fieldset>
         <legend>What is it about?</legend>
         <div className="site-choices">
-          {AREAS.map((area) => <label key={area}><input type="radio" name="area" value={area} required />{AREA_LABEL[area]}</label>)}
+          {AREAS.map((area) => (
+            <label key={area}>
+              <input type="radio" name="area" value={area} required />
+              <AreaIcon area={area} /><b>{AREA_LABEL[area]}</b><small>{AREA_NOTE[area]}</small>
+            </label>
+          ))}
         </div>
       </fieldset>
 

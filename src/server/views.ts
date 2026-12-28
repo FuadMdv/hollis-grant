@@ -1,3 +1,4 @@
+import { fullMapOf, type MapRow } from "@/lib/conflict-map";
 import { canReadNewText } from "@/ai/read-inquiry";
 import { SAVED_READINGS } from "@/ai/saved-readings";
 import { minutesBetween, NOW, TODAY } from "@/lib/clock";
@@ -58,6 +59,7 @@ export type LogRow = {
   searched: Check["searched"];
   /** Every name in the check with what it was matched to, or an empty list. */
   names: { name: string; matches: string[] }[];
+  map: MapRow[];
   possible: number;
   /** From the check to the decision, or to now while nobody has decided. */
   minutesToDecide: number;
@@ -160,6 +162,7 @@ export function logRow(check: Check, inquiry: Inquiry, decisions: Decision[], vi
         .filter((hit) => hit.partyId === party.id)
         .map((hit) => `${hit.recordName}${hit.via ? `, ${hit.via.name}` : ""}, matter ${hit.matter.number}`),
     })),
+    map: fullMapOf(check.parties, check),
     possible: possibleConflicts(check.hits).length,
     minutesToDecide: minutesBetween(check.ranAt, decision?.decidedAt ?? NOW),
     decision: decision && decisionView(decision, viewer),

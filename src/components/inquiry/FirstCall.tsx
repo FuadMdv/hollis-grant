@@ -5,7 +5,7 @@ import type { TimeLimit } from "@/lib/intake";
 export function FirstCall({ limit, questions }: { limit: TimeLimit | null; questions: string[] }) {
   if (!limit && !questions.length) return null;
   return (
-    <section className="card first-call">
+    <section className="first-call">
       {limit && <Limit limit={limit} />}
       {questions.length > 0 && (
         <div>

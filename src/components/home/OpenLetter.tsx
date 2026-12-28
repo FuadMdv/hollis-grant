@@ -1,6 +1,7 @@
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Initials } from "@/components/Initials";
+import { OpenHead } from "@/components/Mail";
 import { Letter } from "@/components/inquiry/Letter";
 import { formatMoment } from "@/lib/clock";
 import { boxLink, type Box } from "@/lib/queue";
@@ -13,11 +14,9 @@ export function OpenLetter({ inquiry, box }: { inquiry: InquiryView; box: Box })
   const { id, title, contactName, contactEmail, source, receivedAt, text, parties, check } = inquiry;
   return (
     <article className="open-letter">
-      <Link className="btn open-back" href={boxLink(box)}><ArrowLeft /> All letters</Link>
-      <header>
-        <h2>{title}</h2>
+      <OpenHead title={title} back={boxLink(box)}>
         <Link className="btn" href={`/inquiries/${id}`}>Full inquiry <ArrowUpRight /></Link>
-      </header>
+      </OpenHead>
       <div className="open-from">
         <Initials name={contactName} />
         <p><b>{contactName}</b><small>{contactEmail ?? "No email"}</small></p>

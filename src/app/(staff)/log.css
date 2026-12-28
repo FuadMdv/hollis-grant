@@ -1,18 +1,4 @@
-/* The conflict log: every check, and one of them written out for the ethics file. */
-
-.ledger { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 28px; align-items: start; }
-.checks { display: grid; gap: 26px; }
-.checks h2 { margin-bottom: 10px; color: var(--ink-3); font-size: 16px; font-weight: 400; }
-.check { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 210px; align-items: center; gap: 20px; padding: 13px 16px; border-radius: 14px; line-height: 1.4; text-decoration: none; transition: background 150ms; }
-.checks summary { width: fit-content; padding: 10px 16px; color: var(--ink-3); list-style: none; cursor: pointer; }
-.checks summary:hover { color: var(--ink); }
-.check:hover { background: var(--soft); }
-.check[aria-current] { background: var(--frame); }
-.check > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.check small { display: block; overflow: hidden; font-size: 15px; text-overflow: ellipsis; }
-.check-state b { display: flex; align-items: center; gap: 7px; }
-.check-state[data-conflict] b { color: var(--conflict); }
-.check svg { width: 18px; height: 18px; }
+/* The conflict log: what surrounds the checks. */
 
 /* What a paralegal sees when a link leads here. */
 .log-closed { display: grid; place-content: center; justify-items: center; gap: 12px; min-height: 76vh; text-align: center; }
@@ -20,46 +6,12 @@
 .log-closed p { color: var(--ink-3); }
 .log-closed .btn { margin-top: 12px; }
 
-.ledger-back { display: none; }
-.ledger-entry { position: sticky; top: 24px; }
-.record h2 { margin: 2px 0 18px; font-size: 24px; line-height: 1.25; letter-spacing: -0.022em; text-wrap: balance; }
-.record li { padding: 11px 0; border-top: 1px solid var(--line); }
-.record li p { color: var(--ink-2); }
-.record li:last-child { border-bottom: 1px solid var(--line); }
-.record details { margin-top: 16px; color: var(--ink-3); }
-.record summary { width: fit-content; cursor: pointer; }
-.record footer { display: grid; justify-items: start; gap: 8px; margin-top: 24px; }
-.record h3 { font-size: 24px; letter-spacing: -0.022em; }
-.record footer .btn { margin-top: 8px; }
-.record footer a:not(.btn) { margin-top: 8px; color: var(--ink-2); text-underline-offset: 4px; }
-.record-signature { display: flex; justify-content: space-between; width: 100%; margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--ink); }
-
-@media (max-width: 1180px) {
-  .ledger { grid-template-columns: minmax(0, 1fr); }
-  .ledger-entry { position: static; }
-  .ledger-back { display: inline-flex; margin-bottom: 12px; }
-  .ledger-entry, .ledger[data-chosen] .checks { display: none; }
-  .ledger[data-chosen] .ledger-entry { display: block; }
-}
-
-/* ---------- The year under the checks ---------- */
-
-.months { margin-top: 32px; }
-
-/* ---------- Figures ---------- */
-
-.figure .tray-card { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
-.figure p { display: flex; align-items: baseline; gap: 8px; }
-.figure p b { font-size: 34px; line-height: 1.2; font-weight: 550; letter-spacing: -0.035em; }
-.figure p small { font-size: 15px; }
-
 /* ---------- The year by month ---------- */
 
 .months-key { display: flex; gap: 18px; padding-right: 14px; color: var(--ink-2); font-size: 15px; }
 .months-key li { display: flex; align-items: center; gap: 8px; }
 .months-key li::before { content: ""; width: 11px; height: 11px; border-radius: 4px; background: #2b6b61; }
 .months-key li:last-child::before { background: var(--conflict); }
-.months .tray-card { padding: 14px 18px 12px; }
 .months-total { display: flex; align-items: baseline; gap: 10px; }
 .months-total span { margin-left: auto; color: var(--ink-2); }
 .months-total span b { font-size: 16px; letter-spacing: 0; }
@@ -67,11 +19,11 @@
 .months-total small { font-size: 15px; }
 
 .months-plot { display: grid; grid-template-columns: 28px minmax(0, 1fr); margin-top: 14px; }
-.months-scale { display: flex; flex-direction: column; justify-content: space-between; height: 176px; color: var(--ink-3); font-size: 14px; }
+.months-scale { display: flex; flex-direction: column; justify-content: space-between; height: 90px; color: var(--ink-3); font-size: 14px; }
 .months-scale li { height: 0; line-height: 0; }
-.months-columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 88px no-repeat, linear-gradient(var(--line) 1px, transparent 1px) 0 88px / 100% 88px no-repeat, linear-gradient(var(--line-strong) 1px, transparent 1px) 0 176px / 100% 1px no-repeat; }
+.months-columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 45px no-repeat, linear-gradient(var(--line) 1px, transparent 1px) 0 45px / 100% 45px no-repeat, linear-gradient(var(--line-strong) 1px, transparent 1px) 0 90px / 100% 1px no-repeat; }
 .months-columns button { padding: 0 0 6px; border: 0; background: none; }
-.months-pair { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 176px; }
+.months-pair { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 90px; }
 .months-pair i { width: 15px; height: calc(100% * var(--share)); border-radius: 5px 5px 0 0; background: #2b6b61; }
 .months-pair i + i { background: var(--conflict); }
 .months-columns button { border-radius: 10px; }
@@ -82,15 +34,15 @@
 .months-columns [aria-pressed="true"] .months-name { color: var(--ink); font-weight: 550; }
 
 @media (max-width: 860px) {
-  .check { grid-template-columns: minmax(0, 1fr) 160px; gap: 12px; padding: 12px; }
-  .check > span:nth-child(2) { display: none; }
-  .check small { font-size: 14px; }
   .months-key { display: none; }
   .months-total { flex-wrap: wrap; }
   .months-total span { width: 100%; margin: 0; }
-  .months .tray-card { padding: 14px 12px 12px; }
   .months-pair i { width: 9px; border-radius: 3px 3px 0 0; }
   .months-pair { gap: 2px; }
   .months-name { letter-spacing: -0.05em; }
   .months-columns button:nth-child(odd) .months-name { visibility: hidden; }
 }
+
+/* In the log the map stands right under the title, and the year under the map. */
+.open-head + .map { margin-top: 0; }
+.months { margin-top: auto; border-top: 1px solid var(--line-strong); }

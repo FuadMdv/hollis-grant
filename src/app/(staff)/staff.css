@@ -1,7 +1,6 @@
 /* Base of the staff screens: type, colors, shell, controls. Each screen has its own file next to this one. */
 
 @font-face { font-family: "Libre Franklin"; src: url("/fonts/libre-franklin-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Geist Mono"; src: url("/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root { color-scheme: dark;
   --canvas: #060b0b;        /* menu, and the ground behind the map */
@@ -22,7 +21,6 @@
   --bad: #ff8d77;
 
   --sans: "Libre Franklin", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 * { box-sizing: border-box; }
@@ -67,10 +65,6 @@ svg.lucide { width: 20px; height: 20px; flex: none; stroke-width: 1.75; }
 .person select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 
 .main { overflow-y: auto; border-left: 1px solid var(--line); background: var(--canvas); }
-.page { max-width: 1400px; margin-inline: auto; padding: 24px 28px; }
-.page-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
-.page-head h1 { font-size: 32px; line-height: 1.2; font-weight: 500; letter-spacing: -0.03em; }
-.page-head p { margin-top: 4px; color: var(--ink-3); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---------- Controls ---------- */
@@ -110,25 +104,14 @@ select { appearance: none; padding-right: 32px; background: var(--paper) url("da
 .decision-form { display: grid; gap: 12px; }
 .decision-form p { font-size: 15px; }
 
-/* ---------- Trays: a title on gray and a white card inside. Inner radius = outer radius minus padding ---------- */
+/* ---------- A named part of a pane ---------- */
 
-.tray { display: flex; flex-direction: column; min-width: 0; padding: 5px; border-radius: 20px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+.tray { min-width: 0; padding: 14px 28px 20px; }
+.tray + .tray { border-top: 1px solid var(--line-strong); }
 .tray header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.tray h2 { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px; }
+.tray h2 { display: flex; align-items: center; gap: 10px; height: 42px; }
 .tray h2 svg { color: var(--ink-3); }
-.tray header > a { margin-right: 14px; color: var(--ink-2); font-size: 15px; text-decoration: none; }
-.tray header > a:hover { color: var(--ink); }
-.tray-card { flex: 1; min-width: 0; }
-
-/* ---------- Cards and tables ---------- */
-
-.card { min-width: 0; padding: 24px 28px; border: 1px solid var(--line-strong); border-radius: 18px; }
-.card-title { font-size: 20px; letter-spacing: -0.015em; }
-
-.table { width: 100%; border-collapse: collapse; text-align: left; }
-.table th { padding: 8px 14px; font-size: 14px; font-weight: 400; color: var(--ink-3); white-space: nowrap; }
-.table td { padding: 11px 14px; border-top: 1px solid var(--line); }
-.table :is(th, td):last-child { text-align: right; }
+.mail-list .tray { margin-top: 10px; padding: 8px 12px 14px; border-top: 1px solid var(--line-strong); }
 
 /* Pairs of a gray word and its value. */
 .facts div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
@@ -144,13 +127,10 @@ select { appearance: none; padding-right: 32px; background: var(--paper) url("da
   .nav-item { padding: 4px 0; white-space: nowrap; }
   .nav-item span, .nav-item[data-wide-only] { display: none; }
   .main { overflow: visible; min-height: calc(100dvh - 68px); border: 0; }
-  .page { padding: 24px 16px 104px; }
-  .page-head { flex-direction: column; align-items: stretch; gap: 16px; margin-bottom: 20px; }
-  .page-head h1 { font-size: 30px; }
+  .tray { padding-inline: 16px; }
 }
 
 @media (max-width: 700px) {
   .choices { flex: 1; }
   .choices .btn { flex: 1; }
-  .card { padding: 20px 16px; }
 }

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { ArrowLeft, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import Link from "next/link";
-import { LogEntry } from "@/components/log/LogEntry";
-import { LogCards } from "@/components/log/LogCards";
+import { LogDecision, LogEntry } from "@/components/log/LogEntry";
+import { LogList, logLink, type LogBox } from "@/components/log/LogList";
 import { MonthChart } from "@/components/log/MonthChart";
-import { PageHead } from "@/components/ui";
+import { Folders, Mail } from "@/components/Mail";
 import { formatSpan } from "@/lib/clock";
 import { median } from "@/lib/intake-months";
 import { service } from "@/server";
@@ -12,30 +12,43 @@ import { currentPerson } from "@/server/session";
 
 export const metadata: Metadata = { title: "Conflict log" };
 
+const BOXES: { id: LogBox; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "waiting", label: "To decide" },
+  { id: "clear", label: "Cleared" },
+  { id: "waive", label: "Waived" },
+  { id: "decline", label: "Declined" },
+];
+
+/** The conflict log: every check, and the chosen one written out for the ethics file. */
 export default async function LogPage({ searchParams }: PageProps<"/log">) {
   const person = await currentPerson();
   if (person.role === "paralegal") return <Closed />;
 
-  const { entry: entryId } = await searchParams;
+  const { entry: entryId, box: asked } = await searchParams;
   const [rows, months, times] = await Promise.all([service.listLog(person), service.intakeByMonth(), service.decisionTimes()]);
+  const box = BOXES.find(({ id }) => id === asked)?.id ?? "all";
+  const checksIn = (name: LogBox) => rows.filter(({ decision }) => name === "all" || (decision?.outcome ?? "waiting") === name);
+  const shown = checksIn(box).toSorted((a, b) => Number(Boolean(a.decision)) - Number(Boolean(b.decision)));
+  const chosen = rows.find((row) => row.id === entryId) ?? shown[0] ?? rows[0];
+  const waiting = checksIn("waiting").length;
   const usual = median(times);
-  const chosen = rows.find((row) => row.id === entryId) ?? rows[0];
-  const waiting = rows.filter((row) => !row.decision).length;
 
   return (
-    <>
-      <PageHead title={waiting ? `${waiting} ${waiting === 1 ? "check waits" : "checks wait"} for a decision` : "Every check is decided"} note={`${rows.length} checks in the log.${usual === null ? "" : ` A decision usually takes ${formatSpan(usual).replace(" ", "\u00a0")}.`}`}>
-        {person.role === "partner" && <a className="btn" href="/api/log/export" download><Download /> Export</a>}
-      </PageHead>
-      <div className="ledger" data-chosen={typeof entryId === "string" || undefined}>
-        <LogCards rows={rows} chosenId={chosen.id} />
-        <div className="ledger-entry">
-          <Link className="btn ledger-back" href="/log"><ArrowLeft /> All checks</Link>
-          <LogEntry row={chosen} />
-        </div>
-      </div>
-      <MonthChart months={months} />
-    </>
+    <Mail
+      onPhone={typeof entryId === "string" ? "letter" : "list"}
+      bar={
+        <>
+          {person.role === "partner" && <a className="btn" href="/api/log/export" download><Download /> Export</a>}
+          <Folders openId={box} folders={BOXES.map(({ id, label }) => ({ id, label, count: checksIn(id).length, href: logLink(id) }))} />
+          {usual !== null && <p>A decision usually takes {formatSpan(usual).replace(" ", "\u00a0")}</p>}
+        </>
+      }
+      title={waiting ? `${waiting} ${waiting === 1 ? "check waits" : "checks wait"} for a decision` : "Every check is decided"}
+      open={<><LogEntry row={chosen} back={logLink(box)} /><MonthChart months={months} /><LogDecision row={chosen} /></>}
+    >
+      <LogList rows={shown} box={box} chosenId={chosen.id} />
+    </Mail>
   );
 }
 

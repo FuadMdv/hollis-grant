@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ConflictMap } from "@/components/home/ConflictMap";
 import { DecisionPane } from "@/components/home/DecisionPane";
 import { InquiryList } from "@/components/home/InquiryList";
 import { OpenLetter } from "@/components/home/OpenLetter";
 import { NewInquiry } from "@/components/inquiry/NewInquiry";
+import { Folders, Mail } from "@/components/Mail";
 import { formatDay, TODAY } from "@/lib/clock";
-import { byQueue, headline, inBox, type Box, type Queue } from "@/lib/queue";
+import { mapOf } from "@/lib/conflict-map";
+import { boxLink, byQueue, headline, inBox, type Box, type Queue } from "@/lib/queue";
 import { service } from "@/server";
 import { currentPerson } from "@/server/session";
 
@@ -32,27 +33,21 @@ export default async function InquiriesPage({ searchParams }: PageProps<"/">) {
   const selected = all.find((row) => row.id === id) ?? letters[0] ?? all[0];
   const inquiry = await service.getInquiry(person, selected.id);
 
+  const folders = BOXES.map(({ id: name, label }) => ({ id: name, label, count: lettersIn(name).length, href: boxLink(name) }));
   return (
-    // A phone shows the list first, and the letter once it is opened.
-    <div className="mail" data-view={typeof id === "string" ? "letter" : "list"}>
-      <header className="mail-bar">
-        <NewInquiry />
-        <nav aria-label="Folders">
-          {BOXES.map(({ id: name, label }) => (
-            <Link key={name} href={name === "open" ? "/" : `/?box=${name}`} aria-current={name === box ? "page" : undefined}>{label} <span>{lettersIn(name).length}</span></Link>
-          ))}
-        </nav>
-        <p>{formatDay(TODAY)}</p>
-      </header>
-      <section className="mail-list">
-        <h1>{headline({ conflict: size("conflict"), call: size("call"), pending: size("pending") })}</h1>
-        <InquiryList rows={letters} box={box} selectedId={selected.id} />
-      </section>
-      <section className="mail-open">
-        <OpenLetter inquiry={inquiry} box={box} />
-        <ConflictMap inquiry={inquiry} />
-        <DecisionPane key={selected.id + inquiry.stage + inquiry.check?.ranAt} inquiry={inquiry} />
-      </section>
-    </div>
+    <Mail
+      onPhone={typeof id === "string" ? "letter" : "list"}
+      bar={<><NewInquiry /><Folders folders={folders} openId={box} /><p>{formatDay(TODAY)}</p></>}
+      title={headline({ conflict: size("conflict"), call: size("call"), pending: size("pending") })}
+      open={
+        <>
+          <OpenLetter inquiry={inquiry} box={box} />
+          <ConflictMap from={inquiry.contactName} rows={mapOf(inquiry.parties, inquiry.check)} searched={inquiry.check?.searched ?? null} />
+          <DecisionPane key={selected.id + inquiry.stage + inquiry.check?.ranAt} inquiry={inquiry} returnTo={`/?id=${selected.id}`} />
+        </>
+      }
+    >
+      <InquiryList rows={letters} box={box} selectedId={selected.id} />
+    </Mail>
   );
 }
