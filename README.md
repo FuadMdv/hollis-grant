@@ -30,7 +30,6 @@ are made up.
 - **Billing.** The deposit of each client with a bar of what is left, hours nobody has billed, clients who owe us, and the next invoice for each client.
 - **Conflict log.** Every check, the undecided ones first, the name each one met on our files, how long it waited for a decision, and one entry written out for the ethics file. Attorneys
   and partners only. Partners can export it as CSV.
-- **Website form** (`/intake`). The firm's public page.
 
 ## Run it
 
@@ -100,7 +99,8 @@ does without a key.
   not connected to it yet; `src/server/store.ts` is the one file to replace.
 - Hours, invoices and dates have no tables in `supabase/migrations` yet. They work in the demo only.
 - Money held for clients needs a separate trust account and its own bookkeeping. This app only counts it.
-- The public form has a hidden trap field but no rate limit.
+- The firm's website is not part of this project. Its form can send to `POST /api/intake`, which checks a hidden trap field
+  but has no rate limit.
 - Relationships are followed one step only, and they come from the example record. There is no screen to edit them.
 - The nickname list covers common English names. Names written in other alphabets are not compared.
 - Time limits are rough early warnings, not legal advice.
