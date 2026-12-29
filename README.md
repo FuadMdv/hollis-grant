@@ -1,5 +1,7 @@
 # Hollis & Grant: software for a law firm
 
+[![Checks](https://github.com/FuadMdv/hollis-grant/actions/workflows/checks.yml/badge.svg)](https://github.com/FuadMdv/hollis-grant/actions/workflows/checks.yml)
+
 From the first email to the paid invoice: the conflict check, the letter to the client, the deposit, court dates, hours and
 invoices. The conflict check is the part that needed the most thought.
 
