@@ -123,7 +123,7 @@ does without a key.
 
 - Money held for clients needs a separate trust account and its own bookkeeping. This app only counts it.
 - The firm's website is not part of this project. Its form can send to `POST /api/intake`, which checks a hidden trap field
-  but has no rate limit.
+  and takes six forms in ten minutes from one visitor. Each server counts on its own, so a large attack needs the host's firewall.
 - Relationships are followed one step only, and they come from the example record. There is no screen to edit them.
 - The nickname list covers common English names. Names written in other alphabets are not compared.
 - Time limits are rough early warnings, not legal advice.

@@ -2,12 +2,11 @@
 
 import { ArrowUpRight, Receipt } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import { dollars, hoursOf } from "@/lib/case-file";
-import { formatDate, formatDay, today } from "@/lib/clock";
+import { useState, type CSSProperties } from "react";
+import { dollars } from "@/lib/case-file";
+import { formatDate, formatDay, formatMoment, today } from "@/lib/clock";
 import type { CaseView } from "@/server/case-views";
 import { Entry, Folders, Mail, OpenHead } from "../Mail";
-import { DepositFill } from "../matter/DepositFill";
 import { payment } from "../matter/TimeCard";
 import { useCaseStep } from "../matter/useCaseStep";
 
@@ -58,24 +57,43 @@ export function BillingDesk({ items }: { items: CaseView[] }) {
   );
 }
 
+/** As many lines as fit on the screen with the sum below them. */
+const LINES = 6;
+
+/** The deposit, and under it the next invoice as the client will get it. */
 function Account({ item, onBack }: { item: CaseView; onBack: () => void }) {
   const { client, number, attorney, held, deposit, topUp, time, next, invoices: [last] } = item;
-  const [workId, setWorkId] = useState<string | null>(null);
-  const work = time.find(({ id }) => id === workId);
+  const [showsAll, setShowsAll] = useState(false);
+  const oldestFirst = time.toReversed();
+  const lines = showsAll ? oldestFirst : oldestFirst.slice(0, LINES);
   return (
     <>
       <OpenHead title={client} note={`${number}, ${attorney}`} back={onBack}>
         <Link className="btn" href={`/matters/${number}`}>Open the matter <ArrowUpRight /></Link>
       </OpenHead>
       <div className="account">
-        <p className="big"><b>{dollars(held)}</b> <small>left of the {dollars(deposit)} deposit</small></p>
-        {time.length > 0 && <DepositFill time={time} held={held} chosenId={workId} onChoose={setWorkId} />}
-        <p className="quiet">{work ? `${work.note}. ${work.person}, ${hoursOf(work.hours)}, ${dollars(work.amount)}.` : time.length ? "The work that is not on an invoice yet, laid into the deposit." : "Every hour is on an invoice."}</p>
-        <dl className="facts">
-          <div><dt>Not billed yet</dt><dd>{dollars(next.amount)}, {hoursOf(next.hours)}</dd></div>
-          {topUp > 0 && <div><dt>Ask the client for</dt><dd>{dollars(topUp)}</dd></div>}
-          {last && <div><dt>Last invoice</dt><dd>{dollars(last.amount)}, {formatDate(last.on)}</dd></div>}
-        </dl>
+        <div className="deposit">
+          <p className="big"><b>{dollars(held)}</b> <small>left of the {dollars(deposit)} deposit</small></p>
+          <p className="quiet">{topUp > 0 ? `Ask the client for ${dollars(topUp)}.` : last && `Last invoice ${dollars(last.amount)}, ${formatDate(last.on)}.`}</p>
+          <span className="bar" data-low={topUp > 0 || undefined} style={{ "--share": deposit ? Math.min(held / deposit, 1) : 0 } as CSSProperties} />
+        </div>
+        <h3>{time.length ? "Next invoice" : "Every hour is on an invoice"}</h3>
+        {time.length > 0 && (
+          <table className="bill">
+            <thead><tr><th>Date</th><th>Work</th><th>Hours</th><th>Amount</th></tr></thead>
+            <tbody>
+              {lines.map(({ id, on, note, person, hours, amount }) => (
+                <tr key={id}><td>{formatMoment(on)}</td><td><b>{note}</b><small>{person}</small></td><td>{hours}</td><td>{dollars(amount)}</td></tr>
+              ))}
+              {lines.length < time.length && <tr><td colSpan={4}><button className="text-button" onClick={() => setShowsAll(true)}>Show {time.length - lines.length} more</button></td></tr>}
+            </tbody>
+            <tfoot>
+              <tr><th colSpan={2}>Total</th><td>{next.hours}</td><td>{dollars(next.amount)}</td></tr>
+              {next.fromDeposit > 0 && <tr><th colSpan={3}>Paid from the deposit</th><td>−{dollars(next.fromDeposit)}</td></tr>}
+              <tr><th colSpan={3}>The client pays</th><td>{dollars(next.toPay)}</td></tr>
+            </tfoot>
+          </table>
+        )}
       </div>
     </>
   );
