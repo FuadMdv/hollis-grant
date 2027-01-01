@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TODAY, fromUsDate, toUsDate } from "@/lib/clock";
+import { today, fromUsDate, toUsDate } from "@/lib/clock";
 
 type DateInputProps = { value: string | null; onChange: (date: string | null) => void; allows?: "past" | "future" };
 
@@ -11,7 +11,7 @@ export function DateInput({ value, onChange, allows = "past" }: DateInputProps) 
 
   function read(input: HTMLInputElement) {
     const date = fromUsDate(input.value);
-    const problem = !input.value.trim() ? "" : !date ? "Write the date as MM/DD/YYYY." : allows === "past" && date > TODAY ? "This date is in the future." : allows === "future" && date < TODAY ? "This date has passed." : "";
+    const problem = !input.value.trim() ? "" : !date ? "Write the date as MM/DD/YYYY." : allows === "past" && date > today() ? "This date is in the future." : allows === "future" && date < today() ? "This date has passed." : "";
     input.setCustomValidity(problem);
     setText(input.value);
     onChange(problem ? null : date);

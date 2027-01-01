@@ -2,7 +2,7 @@ import { readInquiry } from "@/ai/read-inquiry";
 import { mayCallClaude } from "@/lib/claude-limit";
 import { acceptReading } from "@/ai/reading";
 import { SAVED_READINGS } from "@/ai/saved-readings";
-import { minutesBetween, NOW, TODAY } from "@/lib/clock";
+import { minutesBetween, now, today } from "@/lib/clock";
 import { newCaseFile } from "@/lib/case-file";
 import { timeLimit } from "@/lib/intake";
 import { countMonths } from "@/lib/intake-months";
@@ -34,7 +34,7 @@ export function createService(store: Store) {
     return { check, stage: stageOf(inquiry, check, decision) };
   }
 
-  const searchRecord = async (parties: Party[]) => findHits(parties, await store.record(), personName, TODAY);
+  const searchRecord = async (parties: Party[]) => findHits(parties, await store.record(), personName, today());
 
   async function requireUnopened(inquiry: Inquiry) {
     if (inquiry.matterId) throw new Refusal(409, "A matter is already open for this inquiry.");
@@ -42,7 +42,7 @@ export function createService(store: Store) {
 
   async function addInquiry(inquiry: Pick<Inquiry, "source" | "contactName" | "contactEmail" | "text"> & Partial<Inquiry>) {
     return store.addInquiry({
-      receivedAt: NOW, area: null, eventDate: null, parties: [], facts: [], summary: null, attorneyId: null, matterId: null, ...inquiry,
+      receivedAt: now(), area: null, eventDate: null, parties: [], facts: [], summary: null, attorneyId: null, matterId: null, ...inquiry,
     });
   }
 
@@ -102,8 +102,8 @@ export function createService(store: Store) {
       await requireUnopened(inquiry);
       if (!inquiry.parties.length) throw new Refusal(409, "Add the names first. There is nothing to compare yet.");
       await store.addCheck({
-        inquiryId: id, ranAt: NOW, ranBy: person.id, parties: inquiry.parties,
-        searched: sizeOf(await store.record(), TODAY), hits: await searchRecord(inquiry.parties),
+        inquiryId: id, ranAt: now(), ranBy: person.id, parties: inquiry.parties,
+        searched: sizeOf(await store.record(), today()), hits: await searchRecord(inquiry.parties),
       });
     },
 
@@ -120,7 +120,7 @@ export function createService(store: Store) {
       const added = await store.addDecision({
         checkId: check.id,
         outcome: input.outcome,
-        decidedAt: NOW,
+        decidedAt: now(),
         decidedBy: person.id,
         reason: input.reason.trim() || "No match found.",
         consentFrom: input.outcome === "waive" ? input.consentFrom!.trim() : null,
@@ -140,9 +140,9 @@ export function createService(store: Store) {
         throw new Refusal(409, "The firm's record has changed since this check. Run the check again.");
       }
       const { matters } = await store.record();
-      const { matter, entries } = matterFromInquiry(inquiry, nextMatterNumber(matters, TODAY), TODAY);
+      const { matter, entries } = matterFromInquiry({ ...inquiry, attorneyId: inquiry.attorneyId ?? person.id }, nextMatterNumber(matters, today()), today());
       const caseFile = newCaseFile(matter.id, matter.area);
-      const limit = timeLimit(inquiry.area, inquiry.eventDate, TODAY);
+      const limit = timeLimit(inquiry.area, inquiry.eventDate, today());
       // The estimate from the intake becomes the first date to confirm.
       if (limit && limit.state !== "passed") {
         caseFile.deadlines.push({ id: "d1", title: "Last day to file, an estimate", on: limit.dueOn, addedBy: person.id, confirmedBy: null, doneOn: null });

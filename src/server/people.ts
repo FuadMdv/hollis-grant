@@ -1,4 +1,4 @@
-import type { Area, Person } from "@/lib/types";
+import { AREAS, type Area, type Person } from "@/lib/types";
 
 /** Twelve lawyers, two of them partners, and two paralegals. */
 export const PEOPLE: Person[] = [
@@ -19,7 +19,13 @@ export const PEOPLE: Person[] = [
 ];
 
 /** The attorney who answers for new inquiries in each area. */
-export const AREA_LEAD: Record<Area, string> = { employment: "feld", business: "mercer", real_estate: "calloway" };
+export const AREA_LEAD: Record<Area, string | null> = { employment: "feld", business: "mercer", real_estate: "calloway" };
+
+/** Takes the firm's own staff in place of the example. Both lists keep their identity, so every module sees the change. */
+export function setPeople(staff: (Person & { leads: Area | null })[]) {
+  PEOPLE.splice(0, PEOPLE.length, ...staff.map(({ id, name, role }) => ({ id, name, role })));
+  for (const area of AREAS) AREA_LEAD[area] = staff.find(({ leads }) => leads === area)?.id ?? null;
+}
 
 /** One person per role is enough to try the product. */
 export const SWITCHABLE = ["hollis", "feld", "castell"];

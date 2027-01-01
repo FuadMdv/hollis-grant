@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useState } from "react";
-import { formatDay, formatMoment, TODAY } from "@/lib/clock";
+import { formatDay, formatMoment, today } from "@/lib/clock";
 import { searchMatters } from "@/lib/matter-search";
 import { AREA_LABEL, AREAS, type Area } from "@/lib/types";
 import type { DeadlineView } from "@/server/case-views";
@@ -41,7 +41,7 @@ export function MattersDesk({ matters, dates }: { matters: MatterView[]; dates: 
   return (
     <Mail
       onPhone={attorney ? "letter" : "list"}
-      bar={<><Folders openId={box} onOpen={(id) => { setBox(id); setAttorney(null); setQuery(""); }} folders={BOXES.map((item) => ({ ...item, count: matters.filter((matter) => isIn(matter, item.id)).length }))} /><p>{formatDay(TODAY)}</p></>}
+      bar={<><Folders openId={box} onOpen={(id) => { setBox(id); setAttorney(null); setQuery(""); }} folders={BOXES.map((item) => ({ ...item, count: matters.filter((matter) => isIn(matter, item.id)).length }))} /><p>{formatDay(today())}</p></>}
       title={`${matters.filter(({ isOpen }) => isOpen).length} open matters`}
       open={
         <>
@@ -64,7 +64,7 @@ export function MattersDesk({ matters, dates }: { matters: MatterView[]; dates: 
             <Entry
               key={name} isOpen={!isSearching && name === openName} onOpen={() => { setAttorney(name); setQuery(""); }} name={name} side={files.length}
               line={box === "closed" ? `Last closed ${formatMoment(files.map(({ closedOn }) => closedOn ?? "").sort().at(-1)!)}` : next?.title ?? "No date yet"}
-              state={box === "closed" ? "Closed matters" : next ? (next.on === TODAY ? "Today" : formatMoment(next.on)) : "Nothing due"}
+              state={box === "closed" ? "Closed matters" : next ? (next.on === today() ? "Today" : formatMoment(next.on)) : "Nothing due"}
             />
           );
         })}

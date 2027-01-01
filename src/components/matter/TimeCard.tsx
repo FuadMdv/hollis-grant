@@ -3,7 +3,7 @@
 import { Clock, Plus, Receipt } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { dollars, hoursOf } from "@/lib/case-file";
-import { formatMoment, TODAY } from "@/lib/clock";
+import { formatMoment, today } from "@/lib/clock";
 import type { CaseView } from "@/server/case-views";
 import { DateInput } from "../DateInput";
 import { Drawer } from "../Drawer";
@@ -58,7 +58,7 @@ export function payment({ fromDeposit, toPay }: CaseView["next"]) {
 }
 
 function AddTime({ matterId, onClose }: { matterId: string; onClose: () => void }) {
-  const [on, setOn] = useState<string | null>(TODAY);
+  const [on, setOn] = useState<string | null>(today());
   const { isBusy, problem, take } = useCaseStep(matterId);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

@@ -1,15 +1,15 @@
-import { TODAY } from "@/lib/clock";
+import { today } from "@/lib/clock";
 import { service } from "@/server";
 import { Refusal } from "@/server/refusal";
-import { currentPerson } from "@/server/session";
+import { requirePerson } from "@/server/session";
 
 export async function GET() {
   try {
-    const csv = await service.exportLog(await currentPerson());
+    const csv = await service.exportLog(await requirePerson());
     return new Response(csv, {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="conflict-log-${TODAY}.csv"`,
+        "Content-Disposition": `attachment; filename="conflict-log-${today()}.csv"`,
       },
     });
   } catch (error) {

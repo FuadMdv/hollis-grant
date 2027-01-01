@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AreaIcon } from "@/components/AreaIcon";
-import { formatDate, formatMoment, TODAY } from "@/lib/clock";
+import { formatDate, formatMoment, today } from "@/lib/clock";
 import type { DeadlineView } from "@/server/case-views";
 import type { MatterView } from "@/server/views";
 
@@ -35,7 +35,7 @@ export function CaseFiles({ matters, nextDates, withAttorney, onChoose }: CaseFi
           return (
             <li key={matter.id}>
               {matter.isOpen
-                ? <Link className="case-file" data-today={next?.on === TODAY || undefined} href={`/matters/${matter.number}`}>{file}</Link>
+                ? <Link className="case-file" data-today={next?.on === today() || undefined} href={`/matters/${matter.number}`}>{file}</Link>
                 : <button className="case-file" data-closed onClick={() => onChoose(matter)}>{file}</button>}
             </li>
           );
@@ -57,7 +57,7 @@ function CaseFile({ matter: { area, title, attorney, isOpen, closedOn }, next, w
       <b>{client}</b>
       <span>{other.trim()}</span>
       {withAttorney && <span>{attorney}</span>}
-      <small>{next ? `${next.on === TODAY ? "Today" : formatMoment(next.on)}, ${next.title.toLowerCase()}` : isOpen ? "No date yet" : `Closed ${formatDate(closedOn!)}`}</small>
+      <small>{next ? `${next.on === today() ? "Today" : formatMoment(next.on)}, ${next.title.toLowerCase()}` : isOpen ? "No date yet" : `Closed ${formatDate(closedOn!)}`}</small>
     </>
   );
 }

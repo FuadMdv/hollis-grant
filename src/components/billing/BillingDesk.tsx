@@ -4,7 +4,7 @@ import { ArrowUpRight, Receipt } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { dollars, hoursOf } from "@/lib/case-file";
-import { formatDate, formatDay, TODAY } from "@/lib/clock";
+import { formatDate, formatDay, today } from "@/lib/clock";
 import type { CaseView } from "@/server/case-views";
 import { Entry, Folders, Mail, OpenHead } from "../Mail";
 import { DepositFill } from "../matter/DepositFill";
@@ -27,21 +27,21 @@ export function BillingDesk({ items }: { items: CaseView[] }) {
   // An unpaid invoice comes first, then the most work that nobody has billed.
   const shown = clientsIn(boxId).sort((a, b) => b.owed - a.owed || b.next.amount - a.next.amount || a.number.localeCompare(b.number));
   const picked = items.find(({ id }) => id === chosenId);
-  const chosen = picked ?? shown[0] ?? items[0];
+  const chosen: CaseView | undefined = picked ?? shown[0] ?? items[0];
 
   return (
     <Mail
       onPhone={picked ? "letter" : "list"}
-      bar={<><Folders openId={boxId} onOpen={(id) => { setBoxId(id); setChosenId(null); }} folders={BOXES.map(({ id, label }) => ({ id, label, count: clientsIn(id).length }))} /><p>{formatDay(TODAY)}</p></>}
-      title={total((item) => item.owed) ? `Clients owe ${dollars(total((item) => item.owed))}` : "Every invoice is paid"}
+      bar={<><Folders openId={boxId} onOpen={(id) => { setBoxId(id); setChosenId(null); }} folders={BOXES.map(({ id, label }) => ({ id, label, count: clientsIn(id).length }))} /><p>{formatDay(today())}</p></>}
+      title={!items.length ? "No clients yet" : total((item) => item.owed) ? `Clients owe ${dollars(total((item) => item.owed))}` : "Every invoice is paid"}
       open={
         <>
-          <Account key={chosen.id} item={chosen} onBack={() => setChosenId(null)} />
+          {chosen && <Account key={chosen.id} item={chosen} onBack={() => setChosenId(null)} />}
           <dl className="totals">
             <div><dt>Not billed yet, all clients</dt><dd>{dollars(total((item) => item.next.amount))}</dd></div>
             <div><dt>Deposits we hold</dt><dd>{dollars(total((item) => item.held))}</dd></div>
           </dl>
-          <NextInvoice key={`${chosen.id} invoice`} item={chosen} />
+          {chosen && <NextInvoice key={`${chosen.id} invoice`} item={chosen} />}
         </>
       }
     >

@@ -5,7 +5,7 @@ import { InquiryList } from "@/components/home/InquiryList";
 import { OpenLetter } from "@/components/home/OpenLetter";
 import { NewInquiry } from "@/components/inquiry/NewInquiry";
 import { Folders, Mail } from "@/components/Mail";
-import { formatDay, TODAY } from "@/lib/clock";
+import { formatDay, today } from "@/lib/clock";
 import { mapOf } from "@/lib/conflict-map";
 import { boxLink, byQueue, headline, inBox, type Box, type Queue } from "@/lib/queue";
 import { service } from "@/server";
@@ -30,14 +30,17 @@ export default async function InquiriesPage({ searchParams }: PageProps<"/">) {
   const size = (queue: Queue) => lettersIn(queue).length;
 
   const letters = lettersIn(box).sort(box === "finished" ? (a, b) => b.receivedAt.localeCompare(a.receivedAt) : byQueue);
-  const selected = all.find((row) => row.id === id) ?? letters[0] ?? all[0];
-  const inquiry = await service.getInquiry(person, selected.id);
-
   const folders = BOXES.map(({ id: name, label }) => ({ id: name, label, count: lettersIn(name).length, href: boxLink(name) }));
+  const bar = <><NewInquiry /><Folders folders={folders} openId={box} /><p>{formatDay(today())}</p></>;
+  const selected = all.find((row) => row.id === id) ?? letters[0] ?? all[0];
+  // A firm on its first day.
+  if (!selected) return <Mail onPhone="list" bar={bar} title="No inquiries yet" open={null}><p className="quiet">Add the first email or call note.</p></Mail>;
+
+  const inquiry = await service.getInquiry(person, selected.id);
   return (
     <Mail
       onPhone={typeof id === "string" ? "letter" : "list"}
-      bar={<><NewInquiry /><Folders folders={folders} openId={box} /><p>{formatDay(TODAY)}</p></>}
+      bar={bar}
       title={headline({ conflict: size("conflict"), call: size("call"), pending: size("pending") })}
       open={
         <>

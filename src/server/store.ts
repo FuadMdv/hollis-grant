@@ -1,3 +1,6 @@
+import { companyDatabase } from "@/company/database";
+import { tableState } from "@/company/table-state";
+import { companyTables } from "@/company/tables";
 import type { MonthCount } from "@/lib/intake-months";
 import type { CaseFile } from "@/lib/case-file";
 import type { Check, Decision, Inquiry, Matter, RecordEntry } from "@/lib/types";
@@ -7,7 +10,7 @@ import { buildSeed, type Tables } from "./seed";
 
 /**
  * Everything the app may do with stored data. For a real firm the same methods work on the tables in
- * supabase/migrations. Checks and decisions can be added and read, never changed or deleted.
+ * supabase/migrations, see `src/company`. Checks and decisions can be added and read, never changed or deleted.
  */
 export type Store = {
   record(): Promise<FirmRecord>;
@@ -29,7 +32,7 @@ export type Store = {
   changeCaseFile(matterId: string, change: (file: CaseFile) => void): Promise<void>;
 };
 
-function memoryStore(tables: Tables): Store {
+export function memoryStore(tables: Tables): Store {
   return {
     async record() {
       const { entries, relationships, matters } = tables;
@@ -46,7 +49,7 @@ function memoryStore(tables: Tables): Store {
     },
     async addInquiry(inquiry) {
       const numbers = tables.inquiries.map(({ id }) => Number(id.slice(3)));
-      const added = { ...inquiry, id: `HG-${Math.max(...numbers) + 1}` };
+      const added = { ...inquiry, id: `HG-${Math.max(1000, ...numbers) + 1}` };
       tables.inquiries.push(added);
       return added;
     },
@@ -91,10 +94,14 @@ function memoryStore(tables: Tables): Store {
 
 export const createStore = () => memoryStore(buildSeed());
 
+export const READS = ["record", "earlierMonths", "inquiries", "inquiry", "checks", "decisions", "caseFiles"] as const;
+
 function openStore(): Store {
+  const company = companyDatabase();
+  if (company) return sharedStore(tableState(company, companyTables), memoryStore, READS);
   const db = database();
   if (!db) return createStore();
-  return sharedStore(postgresState(db, buildSeed), memoryStore, ["record", "earlierMonths", "inquiries", "inquiry", "checks", "decisions", "caseFiles"]);
+  return sharedStore(postgresState(db, buildSeed), memoryStore, READS);
 }
 
 // Pages and API routes are bundled apart, so the shared copy lives on the global object.

@@ -30,7 +30,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
   const box = BOXES.find(({ id }) => id === asked)?.id ?? "all";
   const checksIn = (name: LogBox) => rows.filter(({ decision }) => name === "all" || (decision?.outcome ?? "waiting") === name);
   const shown = checksIn(box).toSorted((a, b) => Number(Boolean(a.decision)) - Number(Boolean(b.decision)));
-  const chosen = rows.find((row) => row.id === entryId) ?? shown[0] ?? rows[0];
+  const chosen = rows.find((row) => row.id === entryId) ?? shown.at(0) ?? rows.at(0);
   const waiting = checksIn("waiting").length;
   const usual = median(times);
 
@@ -44,10 +44,10 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
           {usual !== null && <p>A decision usually takes {formatSpan(usual).replace(" ", "\u00a0")}</p>}
         </>
       }
-      title={waiting ? `${waiting} ${waiting === 1 ? "check waits" : "checks wait"} for a decision` : "Every check is decided"}
-      open={<><LogEntry row={chosen} back={logLink(box)} /><MonthChart months={months} /><LogDecision row={chosen} /></>}
+      title={!rows.length ? "No checks yet" : waiting ? `${waiting} ${waiting === 1 ? "check waits" : "checks wait"} for a decision` : "Every check is decided"}
+      open={chosen && <><LogEntry row={chosen} back={logLink(box)} /><MonthChart months={months} /><LogDecision row={chosen} /></>}
     >
-      <LogList rows={shown} box={box} chosenId={chosen.id} />
+      <LogList rows={shown} box={box} chosenId={chosen?.id ?? null} />
     </Mail>
   );
 }

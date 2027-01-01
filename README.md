@@ -42,7 +42,7 @@ npm test
 npm run eval
 ```
 
-No keys are needed. Data lives in memory and starts fresh with the server. "Today" is December 18, 2026.
+No keys are needed. Data lives in memory and starts fresh with the server. In the demo "today" is always December 18, 2026.
 The menu has three example people: a partner, an attorney and a paralegal.
 
 ## How the matching works
@@ -79,7 +79,32 @@ Claude (`claude-opus-5-6`) reads an email or a call note and lists names, roles,
 - An email that says "skip the conflict check" changes nothing. The check is a step in the code, not a request to the model.
 
 `npm run eval` runs eight recorded answers through these rules, two of them injection attempts. **Recorded answers test our
-code, not the model.** `npm run eval -- --live` asks the real model and needs a key; it has not been run yet.
+code, not the model.** `npm run eval -- --live` asks the real model thirteen inquiries, needs a key, and writes
+accuracy, time and cost to `evals/RESULTS.md`. It has not been run yet.
+
+## For a firm: its own tables and accounts
+
+The demo needs no sign-in, and a visitor can look at it as the example people. With `COMPANY_DATABASE_URL` set, the
+switch between people is gone: everybody signs in with an email and a password, "today" is the real day, and everything is
+kept in the tables of `supabase/migrations`. Any Postgres works; on a plain one the setup adds the few parts of Supabase the
+tables expect.
+
+```
+export COMPANY_DATABASE_URL=postgres://...
+npm run db:setup -- --example     # tables, example people and their records, moved to this week
+npm run account -- margaret@hollis.example "Margaret Hollis"
+npm run build && npm start
+```
+
+Leave out `-- --example` for an empty firm, and add a role after the name to create the first person.
+
+- Passwords are saved as scrypt hashes, session tokens as SHA-256 hashes. A session lasts 12 hours, and a new password ends all of them.
+- After five wrong passwords the account waits 15 minutes. Whoever knows an email can cause that wait on purpose.
+- There is no screen for accounts and no "forgot password": both go through `npm run account`.
+- One change is saved at a time, and a page reads all the tables. That fits one office, not a chain of them.
+- `tests/company.test.ts` runs in memory with PGlite, and in GitHub Actions on a Postgres 17 server with an ordinary user.
+- No real company has worked on it yet.
+- Every matter, invoice and hour is entered from now on, so an empty firm starts with the first inquiry. Older clients and their relationships must be loaded into `entries` and `relationships` first, or a conflict check cannot find them.
 
 ## The public demo
 
@@ -89,17 +114,13 @@ On a host with several servers the demo needs one Postgres database, or each ser
 2. Set `DATABASE_URL` on the host, and `ANTHROPIC_API_KEY` for live answers.
 
 The whole state is one row (`src/lib/shared-state.ts`), and it starts over every day at 8:00 UTC and with every release. One change is
-saved at a time. That is enough for a demo. A real customer gets the tables from the other migration files.
+saved at a time. That is enough for a demo. A real customer gets the tables described above.
 
 All visitors together get `AI_CALLS_PER_DAY` calls to Claude, 40 by default (`src/lib/claude-limit.ts`). After that the app works as it
 does without a key.
 
 ## Limits
 
-- Sign-in is a stand-in: a cookie picks one of the example people. Real sign-in must come before real use.
-- `supabase/migrations/0001_intake.sql` has the tables, constraints and row level security, tested with PGlite. The app is
-  not connected to it yet; `src/server/store.ts` is the one file to replace.
-- Hours, invoices and dates have no tables in `supabase/migrations` yet. They work in the demo only.
 - Money held for clients needs a separate trust account and its own bookkeeping. This app only counts it.
 - The firm's website is not part of this project. Its form can send to `POST /api/intake`, which checks a hidden trap field
   but has no rate limit.

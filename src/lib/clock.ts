@@ -1,6 +1,13 @@
-/** The example data belongs to one fixed day, so the screens never go stale. */
+import { hasRealClock, wallTime } from "@/company/clock";
+
+/** The example data belongs to one fixed day, so the screens of the demo never go stale. */
 export const NOW = "2026-12-18T10:30:00";
 export const TODAY = NOW.slice(0, 10);
+
+/** Chicago time. */
+export const TIME_ZONE = "America/Chicago";
+export const now = () => (hasRealClock() ? wallTime(TIME_ZONE) : NOW);
+export const today = () => now().slice(0, 10);
 
 const DAY = 86_400_000;
 const atNoon = (date: string) => new Date(`${date.slice(0, 10)}T12:00:00Z`);
@@ -47,7 +54,7 @@ export function formatDay(date: string) {
 
 /** "8:42 AM" today, "Dec 16" on any other day of this year. */
 export function formatMoment(moment: string) {
-  if (moment.slice(0, 10) !== TODAY) {
+  if (moment.slice(0, 10) !== today()) {
     return atNoon(moment).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
   }
   const [hours, minutes] = moment.slice(11, 16).split(":");

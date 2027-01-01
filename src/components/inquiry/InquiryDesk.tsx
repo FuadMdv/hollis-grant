@@ -3,7 +3,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { formatDate, formatMoment, TODAY } from "@/lib/clock";
+import { formatDate, formatMoment, today } from "@/lib/clock";
 import { mapOf } from "@/lib/conflict-map";
 import { openQuestions, timeLimit } from "@/lib/intake";
 import { AREA_LABEL, type FactKey } from "@/lib/types";
@@ -69,7 +69,7 @@ export function InquiryDesk({ inquiry }: { inquiry: InquiryView }) {
         {isEditing ? <Letter text={text} {...draft} /> : <Letter text={text} names={names} activeName={hit?.partyName ?? null} />}
         <Reading inquiry={inquiry} />
       </div>
-      {!isFinished(stage) && <FirstCall limit={timeLimit(area, eventDate, TODAY)} questions={openQuestions(inquiry)} />}
+      {!isFinished(stage) && <FirstCall limit={timeLimit(area, eventDate, today())} questions={openQuestions(inquiry)} />}
     </Mail>
   );
 }

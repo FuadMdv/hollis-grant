@@ -13,7 +13,7 @@ export function logLink(box: LogBox, entry?: string) {
 }
 
 /** The checks of one folder. The time runs from the check to the decision, or to now. */
-export function LogList({ rows, box, chosenId }: { rows: LogRow[]; box: LogBox; chosenId: string }) {
+export function LogList({ rows, box, chosenId }: { rows: LogRow[]; box: LogBox; chosenId: string | null }) {
   if (!rows.length) return <p className="quiet">No checks here.</p>;
   return (
     <ul>

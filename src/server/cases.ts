@@ -1,5 +1,5 @@
 import { canConfirm, nextInvoice, stepOf, topUpFor, unbilled, type CaseFile } from "@/lib/case-file";
-import { TODAY } from "@/lib/clock";
+import { today } from "@/lib/clock";
 import { isOpenOn } from "@/lib/conflicts";
 import type { Matter, Person } from "@/lib/types";
 import { canDecide } from "@/lib/workflow";
@@ -20,7 +20,7 @@ export function createCases(store: Store) {
     const [{ matters, entries }, files] = [await store.record(), await store.caseFiles()];
     return files.flatMap((file) => {
       const matter = matters.find(({ id }) => id === file.matterId)!;
-      return isOpenOn(matter, TODAY) ? [{ matter, file, client: clientOf(matter, entries) }] : [];
+      return isOpenOn(matter, today()) ? [{ matter, file, client: clientOf(matter, entries) }] : [];
     });
   }
 
@@ -41,7 +41,7 @@ export function createCases(store: Store) {
     async change(person: Person, matterId: string, step: CaseStepInput) {
       const matter = (await store.record()).matters.find(({ id }) => id === matterId);
       if (!matter) throw new Refusal(404, "This matter does not exist.");
-      if (!isOpenOn(matter, TODAY)) refuse("This matter is closed.");
+      if (!isOpenOn(matter, today())) refuse("This matter is closed.");
       if ((step.do === "send letter" || step.do === "invoice") && !canDecide(person, matter)) {
         throw new Refusal(403, "Only the responsible attorney or a partner can do this.");
       }
@@ -58,11 +58,11 @@ function apply(file: CaseFile, person: Person, step: CaseStepInput) {
   switch (step.do) {
     case "send letter":
       if (stage !== "letter") refuse("The letter is already sent.");
-      file.letterSentOn = TODAY;
+      file.letterSentOn = today();
       return;
     case "sign letter":
       if (stage !== "signature") refuse("There is no letter waiting for a signature.");
-      file.letterSignedOn = TODAY;
+      file.letterSignedOn = today();
       return;
     case "deposit": {
       if (stage === "letter" || stage === "signature") refuse("The client signs the letter first.");
@@ -80,14 +80,14 @@ function apply(file: CaseFile, person: Person, step: CaseStepInput) {
       if (!entries.length) refuse("There are no hours to bill.");
       const { hours, amount, fromDeposit, toPay } = nextInvoice(file, roleOf);
       const id = `i${file.invoices.length + 1}`;
-      file.invoices.push({ id, on: TODAY, hours, amount, fromDeposit, paidOn: toPay ? null : TODAY });
+      file.invoices.push({ id, on: today(), hours, amount, fromDeposit, paidOn: toPay ? null : today() });
       for (const entry of entries) entry.invoiceId = id;
       return;
     }
     case "invoice paid": {
       const invoice = file.invoices.find(({ id }) => id === step.id);
       if (!invoice || invoice.paidOn) return refuse("This invoice is already paid.");
-      invoice.paidOn = TODAY;
+      invoice.paidOn = today();
       return;
     }
     case "deadline":
@@ -98,7 +98,7 @@ function apply(file: CaseFile, person: Person, step: CaseStepInput) {
       const deadline = file.deadlines.find(({ id }) => id === step.id);
       if (!deadline || deadline.doneOn) return refuse("This is already done.");
       if (step.do === "finish deadline") {
-        deadline.doneOn = TODAY;
+        deadline.doneOn = today();
         return;
       }
       if (deadline.confirmedBy) refuse("Somebody has already confirmed this date.");

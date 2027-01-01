@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { TODAY } from "@/lib/clock";
+import { today } from "@/lib/clock";
 import { AREAS, FACT_KEYS, OUTCOMES, PARTY_ROLES } from "@/lib/types";
 
 /** The shape of every request body. Lengths are capped so one request cannot flood the search. */
 
 const name = z.string().trim().min(2, "Write the full name.").max(120);
 const kind = z.enum(["person", "company"]);
-const pastDate = z.iso.date().refine((date) => date <= TODAY, "The date is in the future.").nullable();
+const pastDate = z.iso.date().refine((date) => date <= today(), "The date is in the future.").nullable();
 
 export const newInquirySchema = z.object({
   source: z.enum(["email", "phone"]),
@@ -54,13 +54,13 @@ export const caseStepSchema = z.discriminatedUnion("do", [
   z.object({ do: z.enum(["invoice paid", "confirm deadline", "finish deadline"]), id: z.string().max(20) }),
   z.object({
     do: z.literal("time"),
-    on: z.iso.date("Write the date as MM/DD/YYYY.").refine((date) => date <= TODAY, "The date is in the future."),
+    on: z.iso.date("Write the date as MM/DD/YYYY.").refine((date) => date <= today(), "The date is in the future."),
     hours: z.number("Write the hours as a number, like 1.5.").min(0.1, "Write at least 0.1 of an hour.").max(16, "Write 16 hours at most."),
     note: z.string().trim().min(3, "Write what was done. The client reads it on the invoice.").max(200),
   }),
   z.object({
     do: z.literal("deadline"),
-    on: z.iso.date("Write the date as MM/DD/YYYY.").refine((date) => date >= TODAY, "The date has passed."),
+    on: z.iso.date("Write the date as MM/DD/YYYY.").refine((date) => date >= today(), "The date has passed."),
     title: z.string().trim().min(3, "Write what is due.").max(80),
   }),
 ]);

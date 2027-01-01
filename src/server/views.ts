@@ -1,7 +1,7 @@
 import { fullMapOf, type MapRow } from "@/lib/conflict-map";
 import { canReadNewText } from "@/ai/read-inquiry";
 import { SAVED_READINGS } from "@/ai/saved-readings";
-import { minutesBetween, NOW, TODAY } from "@/lib/clock";
+import { minutesBetween, now, today } from "@/lib/clock";
 import { isOpenOn, possibleConflicts, type FirmRecord } from "@/lib/conflicts";
 import { inquiryTitle, sidesOf } from "@/lib/matters";
 import type { Area, Check, Decision, Inquiry, Matter, MatterRole, Outcome, Person, Source } from "@/lib/types";
@@ -131,7 +131,7 @@ export function matterView(matter: Matter, { entries, relationships }: FirmRecor
     attorney: personName(matter.attorneyId),
     openedOn: matter.openedOn,
     closedOn: matter.closedOn,
-    isOpen: isOpenOn(matter, TODAY),
+    isOpen: isOpenOn(matter, today()),
     parties: matter.parties.map(({ recordId, role }) => {
       const aliases = entries.find((entry) => entry.id === recordId)!.aliases.map((alias) => `Also known as ${alias}`);
       const links = relationships.flatMap(({ from, to, type }) => {
@@ -164,7 +164,7 @@ export function logRow(check: Check, inquiry: Inquiry, decisions: Decision[], vi
     })),
     map: fullMapOf(check.parties, check),
     possible: possibleConflicts(check.hits).length,
-    minutesToDecide: minutesBetween(check.ranAt, decision?.decidedAt ?? NOW),
+    minutesToDecide: minutesBetween(check.ranAt, decision?.decidedAt ?? now()),
     decision: decision && decisionView(decision, viewer),
   };
 }
