@@ -16,12 +16,10 @@ type CaseFilesProps = {
   /** The next date of each open matter, by its number. */
   nextDates: Map<string, DeadlineView>;
   withAttorney: boolean;
-  /** A closed matter has no page of its own, only its names. */
-  onChoose: (matter: MatterView) => void;
 };
 
 /** Case files with the nearest date first, and the closed ones last. */
-export function CaseFiles({ matters, nextDates, withAttorney, onChoose }: CaseFilesProps) {
+export function CaseFiles({ matters, nextDates, withAttorney }: CaseFilesProps) {
   const [showsAll, setShowsAll] = useState(false);
   const dateOf = ({ number }: MatterView) => nextDates.get(number)?.on ?? NO_DATE;
   const files = matters.toSorted((a, b) => Number(b.isOpen) - Number(a.isOpen) || dateOf(a).localeCompare(dateOf(b)) || b.openedOn.localeCompare(a.openedOn));
@@ -31,12 +29,11 @@ export function CaseFiles({ matters, nextDates, withAttorney, onChoose }: CaseFi
       <ul>
         {(showsAll ? files : files.slice(0, FIRST_FILES)).map((matter) => {
           const next = nextDates.get(matter.number);
-          const file = <CaseFile matter={matter} next={next} withAttorney={withAttorney} />;
           return (
             <li key={matter.id}>
-              {matter.isOpen
-                ? <Link className="case-file" data-today={next?.on === today() || undefined} href={`/matters/${matter.number}`}>{file}</Link>
-                : <button className="case-file" data-closed onClick={() => onChoose(matter)}>{file}</button>}
+              <Link className="case-file" data-closed={!matter.isOpen || undefined} data-today={next?.on === today() || undefined} href={`/matters/${matter.number}`}>
+                <CaseFile matter={matter} next={next} withAttorney={withAttorney} />
+              </Link>
             </li>
           );
         })}

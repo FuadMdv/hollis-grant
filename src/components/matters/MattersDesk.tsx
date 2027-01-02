@@ -9,7 +9,6 @@ import type { DeadlineView } from "@/server/case-views";
 import type { MatterView } from "@/server/views";
 import { Entry, Folders, Mail, OpenHead } from "../Mail";
 import { CaseFiles } from "./CaseFiles";
-import { MatterDrawer } from "./MatterDrawer";
 
 type Box = "open" | Area | "closed";
 const BOXES: { id: Box; label: string }[] = [
@@ -26,7 +25,6 @@ export function MattersDesk({ matters, dates }: { matters: MatterView[]; dates: 
   const [box, setBox] = useState<Box>("open");
   const [attorney, setAttorney] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [chosen, setChosen] = useState<MatterView | null>(null);
 
   const inBox = matters.filter((matter) => isIn(matter, box));
   const filesOf = (name: string) => (name === EVERYONE ? inBox : inBox.filter((matter) => matter.attorney === name));
@@ -51,8 +49,7 @@ export function MattersDesk({ matters, dates }: { matters: MatterView[]; dates: 
               <input aria-label="Search matters" placeholder="Name, matter or number" value={query} onChange={(e) => setQuery(e.target.value)} />
             </label>
           </OpenHead>
-          <CaseFiles key={`${box} ${openName} ${query}`} matters={shown} nextDates={nextDates} withAttorney={isSearching || openName === EVERYONE} onChoose={setChosen} />
-          {chosen && <MatterDrawer matter={chosen} onClose={() => setChosen(null)} />}
+          <CaseFiles key={`${box} ${openName} ${query}`} matters={shown} nextDates={nextDates} withAttorney={isSearching || openName === EVERYONE} />
         </>
       }
     >

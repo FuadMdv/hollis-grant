@@ -26,18 +26,17 @@
 
 /* ---------- One matter ---------- */
 
-.drawer-title { font-size: 24px; line-height: 1.25; letter-spacing: -0.02em; }
-.drawer-names { margin: 20px 0; }
-.drawer-names li { padding: 14px 0; border-top: 1px solid var(--line); }
-.drawer-names :is(small, b) { display: block; }
-.drawer-names small, .drawer-names p { color: var(--ink-3); font-size: 15px; }
-.drawer-names b { font-size: 18px; }
-.people .drawer-names { margin: 0; }
-.people .drawer-names li:first-child { padding-top: 4px; border-top: 0; }
+.names li { padding: 14px 0; border-top: 1px solid var(--line); }
+.names li:first-child { padding-top: 4px; border-top: 0; }
+.names :is(small, b) { display: block; }
+.names small, .names p { color: var(--ink-3); font-size: 15px; }
+.names b { font-size: 18px; }
+.closed-facts { margin: 0 28px; }
 
 @media (max-width: 1180px) { .case-files ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) {
   .search { width: 100%; }
   .case-files { padding-inline: 16px; }
+  .closed-facts { margin: 0 16px 8px; }
   .case-files ul { grid-template-columns: minmax(0, 1fr); }
 }

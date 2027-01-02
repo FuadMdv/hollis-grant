@@ -14,6 +14,8 @@ import { buildSeed, type Tables } from "./seed";
  */
 export type Store = {
   record(): Promise<FirmRecord>;
+  /** `change` sees the names as they are stored right now. When it throws, nothing is saved. */
+  changeRecord<T>(change: (record: Pick<FirmRecord, "entries" | "relationships">) => T): Promise<T>;
   /** The tally from before the app. */
   earlierMonths(): Promise<MonthCount[]>;
   inquiries(): Promise<Inquiry[]>;
@@ -37,6 +39,12 @@ export function memoryStore(tables: Tables): Store {
     async record() {
       const { entries, relationships, matters } = tables;
       return { entries, relationships, matters };
+    },
+    async changeRecord(change) {
+      const { entries, relationships } = structuredClone({ entries: tables.entries, relationships: tables.relationships });
+      const result = change({ entries, relationships });
+      Object.assign(tables, { entries, relationships });
+      return result;
     },
     async earlierMonths() {
       return tables.earlierMonths;

@@ -1,4 +1,4 @@
-import { CalendarClock, FolderClosed, Inbox, Receipt, Scale, ScrollText } from "lucide-react";
+import { CalendarClock, FolderClosed, Inbox, Receipt, Scale, ScrollText, UsersRound } from "lucide-react";
 import { PersonSwitch } from "@/components/PersonSwitch";
 import { Shell } from "@/components/Shell";
 import { SignOut } from "@/components/sign-in/SignOut";
@@ -20,6 +20,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   const items = [
     { href: "/", label: "Inquiries", icon: <Inbox />, count: open },
     { href: "/matters", label: "Matters", icon: <FolderClosed /> },
+    { href: "/people", label: "People", icon: <UsersRound /> },
     { href: "/deadlines", label: "Dates", icon: <CalendarClock /> },
     { href: "/billing", label: "Billing", icon: <Receipt /> },
     ...(person.role === "paralegal" ? [] : [{ href: "/log", label: "Log", icon: <ScrollText /> }]),

@@ -1,0 +1,26 @@
+/* Names on file: who belongs to whom, and where a conflict check goes from there. */
+
+.mail-list > .search { width: auto; margin: 0 8px 10px; }
+.people-more { margin: 8px 12px; }
+.people-none { padding: 24px 28px; }
+
+.mail-open:has(.people-cards) .map { margin-top: 0; border-bottom: 1px solid var(--line-strong); }
+.people-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.people-cards .tray + .tray { border-top: 0; border-left: 1px solid var(--line-strong); }
+.people-cards li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.people-cards li p { min-width: 0; line-height: 1.4; }
+.people-cards li p > * { display: block; text-align: left; }
+.people-cards li .text-button { color: var(--ink); font-weight: 500; }
+
+/* Names to choose from while typing */
+.name-choices { display: grid; gap: 4px; }
+.name-choices button { position: relative; display: block; width: 100%; padding: 10px 44px 10px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: none; line-height: 1.35; text-align: left; }
+.name-choices button:hover { background: var(--soft); }
+.name-choices [aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.name-choices :is(b, small) { display: block; }
+.name-choices svg { position: absolute; top: 50%; right: 14px; color: var(--accent); transform: translateY(-50%); }
+
+@media (max-width: 860px) {
+  .people-cards { grid-template-columns: minmax(0, 1fr); }
+  .people-cards .tray + .tray { border-top: 1px solid var(--line-strong); border-left: 0; }
+}

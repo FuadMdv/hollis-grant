@@ -54,6 +54,10 @@ It is plain code in `src/lib`, with no AI in it.
 3. `conflicts.ts` runs every name against the record, follows known relationships one step (parent company, officer,
    spouse), and reads the two roles together: the other side in the inquiry and a client on an open matter is the serious case.
 
+The names and relationships are kept on the People page (`src/server/people-record.ts`). Everybody can add one. Only a partner
+can remove one, because a missing relationship can hide a conflict. A change makes earlier checks on waiting inquiries
+too old to decide on, and the app asks for a new check. A name that is on file already cannot be added twice by accident.
+
 `tests/names.test.ts` holds 37 name pairs with the expected answer, in both directions. The search leans towards showing
 too much: a false match costs an attorney a minute, a missed one can cost the firm the case.
 
@@ -104,7 +108,7 @@ Leave out `-- --example` for an empty firm, and add a role after the name to cre
 - One change is saved at a time, and a page reads all the tables. That fits one office, not a chain of them.
 - `tests/company.test.ts` runs in memory with PGlite, and in GitHub Actions on a Postgres 17 server with an ordinary user.
 - No real company has worked on it yet.
-- Every matter, invoice and hour is entered from now on, so an empty firm starts with the first inquiry. Older clients and their relationships must be loaded into `entries` and `relationships` first, or a conflict check cannot find them.
+- Every matter, invoice and hour is entered from now on, so an empty firm starts with the first inquiry. Older clients and their relationships are typed in on the People page, or loaded into `entries` and `relationships`. Until then a conflict check cannot find them.
 
 ## The public demo
 
@@ -124,6 +128,6 @@ does without a key.
 - Money held for clients needs a separate trust account and its own bookkeeping. This app only counts it.
 - The firm's website is not part of this project. Its form can send to `POST /api/intake`, which checks a hidden trap field
   and takes six forms in ten minutes from one visitor. Each server counts on its own, so a large attack needs the host's firewall.
-- Relationships are followed one step only, and they come from the example record. There is no screen to edit them.
+- Relationships are followed one step only: the owner of an owner is not found.
 - The nickname list covers common English names. Names written in other alphabets are not compared.
 - Time limits are rough early warnings, not legal advice.

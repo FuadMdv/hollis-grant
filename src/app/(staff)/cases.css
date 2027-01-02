@@ -47,7 +47,6 @@
 .money .bar { margin-top: 10px; }
 .money .lines { margin-top: 8px; }
 .ask { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
-.people .drawer-names { margin: 0; }
 .people li:first-child { padding-top: 0; border-top: 0; }
 .people li:last-child { padding-bottom: 0; }
 

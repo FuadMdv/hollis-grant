@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { today } from "@/lib/clock";
-import { AREAS, FACT_KEYS, OUTCOMES, PARTY_ROLES } from "@/lib/types";
+import { TIE_NAMES } from "@/lib/relations";
+import { AREAS, FACT_KEYS, OUTCOMES, PARTY_ROLES, RELATION_TYPES } from "@/lib/types";
 
 /** The shape of every request body. Lengths are capped so one request cannot flood the search. */
 
@@ -65,5 +66,21 @@ export const caseStepSchema = z.discriminatedUnion("do", [
   }),
 ]);
 export type CaseStepInput = z.infer<typeof caseStepSchema>;
+
+const entryId = z.string().min(1).max(60);
+
+/** One change to the names on file, see `apply` in people-record.ts. */
+export const recordChangeSchema = z.discriminatedUnion("do", [
+  z.object({ do: z.literal("add name"), name, kind }),
+  z.object({ do: z.enum(["add alias", "remove alias"]), id: entryId, alias: name }),
+  z.object({
+    do: z.literal("connect"),
+    id: entryId,
+    tie: z.enum(TIE_NAMES, "Choose how they belong together."),
+    other: z.union([z.object({ id: entryId }), z.object({ name, kind })], "Choose a name."),
+  }),
+  z.object({ do: z.literal("disconnect"), id: entryId, from: entryId, to: entryId, type: z.enum(RELATION_TYPES) }),
+]);
+export type RecordChange = z.infer<typeof recordChangeSchema>;
 
 export const sessionSchema = z.object({ personId: z.string().max(40) });

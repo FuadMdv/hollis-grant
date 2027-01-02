@@ -9,6 +9,7 @@ import { sharedStore, type Db } from "@/lib/shared-state";
 import type { Person } from "@/lib/types";
 import { createCases } from "@/server/cases";
 import { AREA_LEAD, PEOPLE } from "@/server/people";
+import { createPeopleRecord } from "@/server/people-record";
 import type { Tables } from "@/server/seed";
 import { createService } from "@/server/service";
 import { memoryStore, READS } from "@/server/store";
@@ -47,6 +48,18 @@ describe("the firm's own tables", () => {
 
   it("know who answers for each area", () => {
     expect(AREA_LEAD).toEqual({ employment: uuidOf("feld"), business: uuidOf("mercer"), real_estate: uuidOf("calloway") });
+  });
+
+  it("keep a new name and its connection, and let a partner remove it", async () => {
+    const record = createPeopleRecord(openStore());
+    const id = uuidOf("corvane");
+    await record.change(person("castell"), { do: "connect", id, tie: "runBy", other: { name: "Ilse Brandvold", kind: "person" } });
+    await record.change(person("castell"), { do: "add alias", id, alias: "Corvane Haulage" });
+    const [link] = (await record.list()).find((item) => item.id === id)!.links;
+    expect(await db.query("select name, aliases from entries where id = $1", [id])).toEqual([{ name: "Corvane Logistics Group", aliases: ["Corvane Haulage"] }]);
+    expect(link).toMatchObject({ other: "Ilse Brandvold", label: "Is run by" });
+    await record.change(person("hollis"), { do: "disconnect", id, from: link.from, to: link.to, type: link.type });
+    expect(await db.query("select 1 from relationships where from_id = $1", [link.from])).toEqual([]);
   });
 
   it("carry a new client from the form to an open matter and the first hours", async () => {
