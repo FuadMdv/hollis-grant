@@ -68,7 +68,7 @@ function apply(file: CaseFile, person: Person, step: CaseStepInput) {
       if (stage === "letter" || stage === "signature") refuse("The client signs the letter first.");
       const missing = topUpFor(file);
       if (!missing) refuse("The deposit is still more than half full.");
-      file.received += missing;
+      file.deposits.push({ id: `p${file.deposits.length + 1}`, on: today(), amount: missing });
       return;
     }
     case "time":

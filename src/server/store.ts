@@ -3,6 +3,7 @@ import { tableState } from "@/company/table-state";
 import { companyTables } from "@/company/tables";
 import type { MonthCount } from "@/lib/intake-months";
 import type { CaseFile } from "@/lib/case-file";
+import type { Trust } from "@/lib/trust";
 import type { Check, Decision, Inquiry, Matter, RecordEntry } from "@/lib/types";
 import type { FirmRecord } from "@/lib/conflicts";
 import { database, postgresState, sharedStore } from "@/lib/shared-state";
@@ -32,6 +33,10 @@ export type Store = {
   caseFiles(): Promise<CaseFile[]>;
   /** `change` sees the file as it is stored right now. When it throws, nothing is saved. */
   changeCaseFile(matterId: string, change: (file: CaseFile) => void): Promise<void>;
+  /** The bank's side of the clients' money. */
+  trust(): Promise<Trust>;
+  /** `change` sees the bank's side and every case file together. When it throws, nothing is saved. */
+  changeTrust(change: (trust: Trust, files: CaseFile[]) => void): Promise<void>;
 };
 
 export function memoryStore(tables: Tables): Store {
@@ -97,12 +102,20 @@ export function memoryStore(tables: Tables): Store {
       if (!file) throw new Error(`No case file for ${matterId}`);
       change(file);
     },
+    async trust() {
+      return tables.trust;
+    },
+    async changeTrust(change) {
+      const { trust, caseFiles } = structuredClone({ trust: tables.trust, caseFiles: tables.caseFiles });
+      change(trust, caseFiles);
+      Object.assign(tables, { trust, caseFiles });
+    },
   };
 }
 
 export const createStore = () => memoryStore(buildSeed());
 
-export const READS = ["record", "earlierMonths", "inquiries", "inquiry", "checks", "decisions", "caseFiles"] as const;
+export const READS = ["record", "earlierMonths", "inquiries", "inquiry", "checks", "decisions", "caseFiles", "trust"] as const;
 
 function openStore(): Store {
   const company = companyDatabase();

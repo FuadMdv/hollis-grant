@@ -63,9 +63,10 @@ export const companyTables: CompanyTables<Tables> = {
     {
       name: "case_files", key: ["matter_id"],
       rows: ({ caseFiles }) => caseFiles.map((file) => ({
-        matter_id: uuidOf(file.matterId), deposit: file.deposit, received: file.received, letter_sent_on: file.letterSentOn, letter_signed_on: file.letterSignedOn,
+        matter_id: uuidOf(file.matterId), deposit: file.deposit, letter_sent_on: file.letterSentOn, letter_signed_on: file.letterSignedOn,
       })),
     },
+    listOf("case_deposits", ({ deposits }) => deposits.map(({ id, on, amount, carried = false }) => ({ id, received_on: on, amount, carried }))),
     listOf("case_invoices", ({ invoices }) => invoices.map(({ id, on, hours, amount, fromDeposit, paidOn }) => ({
       id, invoiced_on: on, hours, amount, from_deposit: fromDeposit, paid_on: paidOn,
     }))),
@@ -75,6 +76,12 @@ export const companyTables: CompanyTables<Tables> = {
     listOf("case_deadlines", ({ deadlines }) => deadlines.map(({ id, title, on, addedBy, confirmedBy, doneOn }) => ({
       id, title, due_on: on, added_by: uuidOf(addedBy), confirmed_by: uuidOrNull(confirmedBy), done_on: doneOn,
     }))),
+    { name: "trust_account", key: ["only_one"], rows: ({ trust }) => [{ only_one: true, opening: trust.opening }] },
+    {
+      name: "bank_lines", key: ["id"],
+      rows: ({ trust }) => trust.lines.map(({ id, on, amount, text, repaid }) => ({ id, booked_on: on, amount, text, repaid_on: repaid && repaid.on, repaid_by: repaid && uuidOf(repaid.by) })),
+    },
+    { name: "trust_checks", key: ["checked_on"], rows: ({ trust }) => trust.checks.map(({ on, by, bank, clients }) => ({ checked_on: on, signed_by: uuidOf(by), bank, clients })) },
   ],
 
   open(rows) {
@@ -102,7 +109,8 @@ export const companyTables: CompanyTables<Tables> = {
         id: row.id, checkId: row.check_id, outcome: row.outcome, decidedAt: onTheWall(row.decided_at), decidedBy: row.decided_by, reason: row.reason, consentFrom: row.consent_from,
       })) as Tables["decisions"],
       caseFiles: rows.case_files.map((row) => ({
-        matterId: row.matter_id, deposit: row.deposit, received: row.received, letterSentOn: row.letter_sent_on, letterSignedOn: row.letter_signed_on,
+        matterId: row.matter_id, deposit: row.deposit, letterSentOn: row.letter_sent_on, letterSignedOn: row.letter_signed_on,
+        deposits: ofMatter("case_deposits", row.matter_id).map((entry) => ({ id: entry.id, on: entry.received_on, amount: entry.amount, ...(entry.carried ? { carried: true } : {}) })),
         time: ofMatter("case_time", row.matter_id).map((entry) => ({
           id: entry.id, on: entry.worked_on, personId: entry.staff_id, hours: entry.hours, note: entry.note, invoiceId: entry.invoice_id,
         })),
@@ -113,6 +121,13 @@ export const companyTables: CompanyTables<Tables> = {
           id: entry.id, title: entry.title, on: entry.due_on, addedBy: entry.added_by, confirmedBy: entry.confirmed_by, doneOn: entry.done_on,
         })),
       })) as CaseFile[],
+      trust: {
+        opening: Number(rows.trust_account[0].opening),
+        lines: rows.bank_lines.map((row) => ({
+          id: row.id, on: row.booked_on, amount: row.amount, text: row.text, repaid: row.repaid_on ? { on: row.repaid_on, by: row.repaid_by } : null,
+        })),
+        checks: rows.trust_checks.map((row) => ({ on: row.checked_on, by: row.signed_by, bank: row.bank, clients: row.clients })),
+      } as Tables["trust"],
     };
   },
 };
@@ -134,5 +149,7 @@ export async function addExample(db: Db) {
   const staff = PEOPLE.map(({ id, name, role }) => ({ id: uuidOf(id), name, role, leads_area: leads.find(([, leader]) => leader === id)?.[0] ?? null }));
   const example = moveDates(exampleTables(), TODAY, today());
   await insertRows(db.query, "staff", staff);
+  // The migration made the one row of the account. The example brings its own.
+  await db.query("delete from trust_account");
   await fillTables(db, companyTables, example);
 }

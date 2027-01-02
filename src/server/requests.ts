@@ -67,6 +67,24 @@ export const caseStepSchema = z.discriminatedUnion("do", [
 ]);
 export type CaseStepInput = z.infer<typeof caseStepSchema>;
 
+const lineId = z.string().min(1).max(20);
+
+/** One step on the clients' money, see `apply` in trust.ts. */
+export const trustStepSchema = z.discriminatedUnion("do", [
+  z.object({ do: z.literal("sign") }),
+  z.object({ do: z.literal("office pays"), lineId }),
+  z.object({ do: z.literal("put on account"), lineId, matterId: z.string().min(1, "Choose a client.").max(60) }),
+  z.object({
+    do: z.literal("add lines"),
+    lines: z.array(z.object({
+      on: z.iso.date().refine((date) => date <= today(), "A line of the bank has a date in the future."),
+      amount: z.number().min(-9_999_999).max(9_999_999).refine((amount) => amount !== 0, "A line of the bank has no amount."),
+      text: z.string().trim().min(1).max(200),
+    })).min(1).max(500, "Add 500 lines at a time."),
+  }),
+]);
+export type TrustStepInput = z.infer<typeof trustStepSchema>;
+
 const entryId = z.string().min(1).max(60);
 
 /** One change to the names on file, see `apply` in people-record.ts. */

@@ -52,11 +52,12 @@ export function formatDay(date: string) {
   return atNoon(date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 }
 
+/** "Dec 16", for a day without a time. */
+export const shortDay = (date: string) => atNoon(date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
 /** "8:42 AM" today, "Dec 16" on any other day of this year. */
 export function formatMoment(moment: string) {
-  if (moment.slice(0, 10) !== today()) {
-    return atNoon(moment).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-  }
+  if (moment.slice(0, 10) !== today()) return shortDay(moment);
   const [hours, minutes] = moment.slice(11, 16).split(":");
   return `${Number(hours) % 12 || 12}:${minutes} ${Number(hours) < 12 ? "AM" : "PM"}`;
 }

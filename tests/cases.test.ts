@@ -23,7 +23,7 @@ const time = (hours: number) => ({ do: "time", on: TODAY, hours, note: "Call wit
 
 describe("the next invoice", () => {
   const file = (received: number): CaseFile => ({
-    ...newCaseFile("m", "employment"), received,
+    ...newCaseFile("m", "employment"), deposits: [{ id: "p1", on: TODAY, amount: received }],
     time: [
       { id: "t1", on: TODAY, personId: "feld", hours: 2, note: "Draft", invoiceId: null },
       { id: "t2", on: TODAY, personId: "castell", hours: 0.5, note: "Call", invoiceId: null },
@@ -96,7 +96,7 @@ describe("billing", () => {
     await expect(cases.change(paralegal, debtor.id, { do: "invoice paid", id })).rejects.toMatchObject({ status: 409 });
   });
   it("keeps the deposit in step with the invoices", async () => {
-    for (const file of await store.caseFiles()) expect(heldFor(file)).toBe(file.received - file.invoices.reduce((sum, invoice) => sum + invoice.fromDeposit, 0));
+    for (const file of await store.caseFiles()) expect(heldFor(file)).toBe(file.deposits.reduce((sum, { amount }) => sum + amount, 0) - file.invoices.reduce((sum, invoice) => sum + invoice.fromDeposit, 0));
   });
 });
 

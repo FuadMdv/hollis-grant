@@ -12,6 +12,7 @@ import { AREA_LEAD, PEOPLE } from "@/server/people";
 import { createPeopleRecord } from "@/server/people-record";
 import type { Tables } from "@/server/seed";
 import { createService } from "@/server/service";
+import { createTrust } from "@/server/trust";
 import { memoryStore, READS } from "@/server/store";
 import { openEmptyDatabase } from "./empty-database";
 
@@ -44,6 +45,8 @@ describe("the firm's own tables", () => {
     expect(read.caseFiles.map(heldFor)).toEqual(example.caseFiles.map((file) => expect.closeTo(heldFor(file), 1)));
     expect(read.caseFiles.map(({ time, invoices, deadlines }) => ({ time, invoices, deadlines })))
       .toEqual(example.caseFiles.map(({ time, invoices, deadlines }) => ({ time, invoices, deadlines })));
+    expect(read.trust.lines).toHaveLength(example.trust.lines.length);
+    expect(read.trust.checks).toHaveLength(1);
   });
 
   it("know who answers for each area", () => {
@@ -79,6 +82,20 @@ describe("the firm's own tables", () => {
     await cases.change(person("feld"), id, { do: "time", on: "2026-12-18", hours: 1.5, note: "First call" });
     const [saved] = await db.query("select sum(hours)::float as hours from case_time where matter_id = $1", [id]);
     expect(saved.hours).toBe(1.5);
+  });
+
+  it("keep the clients' money and its signed check, and refuse to change either", async () => {
+    const trust = createTrust(openStore());
+    const before = await trust.view(person("hollis"));
+    expect(before.unexplained).toBe(0);
+    for (const line of before.open) {
+      await trust.change(person("castell"), line.amount > 0 ? { do: "put on account", lineId: line.id, matterId: line.owner!.id } : { do: "office pays", lineId: line.id });
+    }
+    await trust.change(person("hollis"), { do: "sign" });
+    const { checks, clients } = await trust.view(person("hollis"));
+    expect(checks[0]).toMatchObject({ by: "Margaret Hollis", clients });
+    await expect(db.query("update case_deposits set amount = amount + 1")).rejects.toThrow(/cannot be changed/);
+    await expect(db.query("delete from trust_checks")).rejects.toThrow(/cannot be changed/);
   });
 
   it("save nothing when a step is refused", async () => {

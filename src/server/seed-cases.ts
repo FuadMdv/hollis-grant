@@ -34,6 +34,9 @@ const STARTING: Record<string, Partial<CaseFile>> = {
   },
 };
 
+/** Came in yesterday, so the bank does not show it yet. */
+const LATE_CHECK: Record<string, number> = { "2026-041": 2000 };
+
 export function buildCaseFiles(open: Matter[]): CaseFile[] {
   return open.map((matter, index) => {
     const file = newCaseFile(matter.id, matter.area);
@@ -47,20 +50,27 @@ export function buildCaseFiles(open: Matter[]): CaseFile[] {
     const starting = STARTING[matter.number];
     if (starting) return { ...file, ...starting };
 
-    Object.assign(file, { letterSentOn: matter.openedOn, letterSignedOn: matter.openedOn, received: file.deposit });
+    Object.assign(file, { letterSentOn: matter.openedOn, letterSignedOn: matter.openedOn, deposits: [{ id: "p1", on: matter.openedOn, amount: file.deposit }] });
     if (matter.openedOn < "2026-11-10") {
       addTime(file, matter, ["2026-11-12", "2026-11-19", "2026-11-24"], index);
       const { hours, amount } = nextInvoice(file, roleOf);
       // How much of the deposit is left today. Where nothing is left, it paid only half of the last invoice.
       const share = pick(DEPOSIT_LEFT, index);
       const fromDeposit = share ? amount : Math.round(amount / 2);
-      file.received = fromDeposit + file.deposit * share;
+      file.deposits = depositsOf(matter, fromDeposit + file.deposit * share);
       file.invoices.push({ id: "i1", on: "2026-11-30", hours, amount, fromDeposit, paidOn: share ? "2026-11-30" : null });
       for (const entry of file.time) entry.invoiceId = "i1";
     }
     addTime(file, matter, WORK_DAYS.filter((day, i) => day > matter.openedOn && (i + index) % 3 !== 0), index + 3);
     return file;
   });
+}
+
+/** The bank statement of the example starts on October 30. What came before it is one sum. */
+function depositsOf({ number, openedOn }: Matter, received: number): CaseFile["deposits"] {
+  const late = LATE_CHECK[number] ?? 0;
+  const first = openedOn < "2026-10-30" ? { on: "2026-10-30", carried: true } : { on: openedOn };
+  return [{ id: "p1", ...first, amount: received - late }, ...(late ? [{ id: "p2", on: "2026-12-17", amount: late }] : [])];
 }
 
 function addTime(file: CaseFile, matter: Matter, days: string[], start: number) {

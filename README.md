@@ -30,6 +30,9 @@ are made up.
 - **Dates.** Two weeks of court dates from all matters, and the later ones in a list. A date counts as confirmed only when somebody other than the person
   who added it has compared it.
 - **Billing.** The deposit of each client with a bar of what is left, hours nobody has billed, clients who owe us, and the next invoice for each client.
+- **Client money** (`/trust`). Deposits lie on a bank account of their own. Here the statement of the bank and the accounts of the clients
+  stand next to each other, line by line. A wire nobody has written down and a fee the bank took leave a gap, and each gets its
+  answer. When both sides agree, a partner signs the day.
 - **Conflict log.** Every check, the undecided ones first, the name each one met on our files, how long it waited for a decision, and one entry written out for the ethics file. Attorneys
   and partners only. Partners can export it as CSV.
 
@@ -72,6 +75,16 @@ Plain arithmetic in `src/lib/case-file.ts`, no AI.
 - `src/server/cases.ts` checks every step against the stored file inside one change, so an invoice cannot be made twice.
 
 The app sends nothing. The letter is there to copy, and "paid" records a payment made elsewhere.
+
+## The clients' money
+
+`src/lib/trust.ts` compares three numbers: the balance of the bank, what is on the way, and the sum of what every client has left.
+
+- A line of the bank belongs to a deposit or an invoice with the same amount, up to ten days apart. A line that names the client goes first.
+- A line without a partner is never counted as a client's money. Somebody says whose it is.
+- A bank fee is paid back by the office. The app refuses to put it on a client.
+- The day can be signed only when no line is open and the three numbers add up to the cent. The database refuses to change a deposit
+  or a signed day.
 
 ## How the AI is kept honest
 
@@ -125,7 +138,8 @@ does without a key.
 
 ## Limits
 
-- Money held for clients needs a separate trust account and its own bookkeeping. This app only counts it.
+- The bank statement is pasted as text. There is no connection to a bank, and no money is moved.
+- Each state has its own rules for clients' money. The comparison here is the common core of them, not a report for a state bar.
 - The firm's website is not part of this project. Its form can send to `POST /api/intake`, which checks a hidden trap field
   and takes six forms in ten minutes from one visitor. Each server counts on its own, so a large attack needs the host's firewall.
 - Relationships are followed one step only: the owner of an owner is not found.
